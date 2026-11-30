@@ -419,6 +419,7 @@ async function abrirDesdeEnlace() {
   return false;
 }
 
+if (matchMedia('(pointer: coarse)').matches) $('file').removeAttribute('accept');  // celular: Android deja en gris las extensiones sin MIME (.lisp) y «Abrir» no hacía nada
 $('file').onchange = async e => { const f = e.target.files[0]; if (f) cargarTexto(await f.text(), f.name); e.target.value = ''; };
 
 const menu = $('menu');

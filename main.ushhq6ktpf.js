@@ -532,9 +532,21 @@ dark = temaGuardado === 'dark';
 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 $('btn-theme').textContent = dark ? '☾' : '☀';
 // si se abrió con un enlace compartido, esa hoja manda; si no, lo último que escribiste (o el ejemplo)
+// Celular: al cambiar de app o de pestaña Android puede DESCARTAR la página y recargarla al volver → salía la hoja del enlace/por defecto.
+// La hoja abierta (texto, nombre, vista) se guarda en sessionStorage (vive con la pestaña) y se restaura al recargar la MISMA dirección.
+const SES = 'hlisp-sesion';
+const guardaSesion = () => { try { sessionStorage.setItem(SES, JSON.stringify({ h: location.hash, t: ed.value, a: archivo, v: view, o: op, solo: document.body.classList.contains('solo'), y: ed.scrollTop })); } catch { } };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardaSesion(); });
+addEventListener('pagehide', guardaSesion);
+let ses = null; try { ses = JSON.parse(sessionStorage.getItem(SES) || 'null'); } catch { ses = null; }
 let desdeEnlace = false;
-try { desdeEnlace = location.hash.length > 1 && await abrirDesdeEnlace(); } catch { desdeEnlace = false; }
-if (!desdeEnlace) ponerEditor(leerLocal('hlisp-autosave') || EJ_MATH);
+if (ses && ses.h === location.hash && typeof ses.t === 'string') {
+  ponerEditor(ses.t); setArchivo(ses.a || null); if (ses.v) view = ses.v; if (ses.o) op = ses.o; desdeEnlace = true;
+  setTimeout(() => { ed.scrollTop = ses.y || 0; if (ses.solo) setSolo(true); }, 300);
+} else {
+  try { desdeEnlace = location.hash.length > 1 && await abrirDesdeEnlace(); } catch { desdeEnlace = false; }
+  if (!desdeEnlace) ponerEditor(leerLocal('hlisp-autosave') || EJ_MATH);
+}
 if (matchMedia('(max-width: 760px)').matches) $('keypad').classList.add('oculto');   // celular: calculadora a un toque (🖩)
 highlightSyntax();
 document.querySelectorAll('.sym[data-op]').forEach(b => b.classList.toggle('on', b.dataset.op === op));

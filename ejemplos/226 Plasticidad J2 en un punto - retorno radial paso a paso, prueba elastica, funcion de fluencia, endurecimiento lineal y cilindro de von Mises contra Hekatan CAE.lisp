@@ -83,7 +83,7 @@ n_c = 24 'generatrices del cilindro
 n_r = 5 'anillos a lo largo del eje
 #hide
 X_c = zeros(n_c*n_r + 5, 3)
-v_c = zeros(n_c*n_r + 5, 1)
+p_media = zeros(n_c*n_r + 5, 1)
 for j_c = 1:n_r
   for i_c = 1:n_c
     f_c = 2*pi*(i_c - 1)/n_c
@@ -92,7 +92,7 @@ for j_c = 1:n_r
     X_c(k_c, 1) = m_c + r_c*(cos(f_c)/sqrt(2) + sin(f_c)/sqrt(6))
     X_c(k_c, 2) = m_c + r_c*(-cos(f_c)/sqrt(2) + sin(f_c)/sqrt(6))
     X_c(k_c, 3) = m_c - 2*r_c*sin(f_c)/sqrt(6)
-    v_c(k_c) = m_c
+    p_media(k_c) = m_c
   end
 end
 S_c = [1, 2, 26, 25; 2, 3, 27, 26; 3, 4, 28, 27; 4, 5, 29, 28; 5, 6, 30, 29; 6, 7, 31, 30; 7, 8, 32, 31; 8, 9, 33, 32; 9, 10, 34, 33; 10, 11, 35, 34; 11, 12, 36, 35; 12, 13, 37, 36; 13, 14, 38, 37; 14, 15, 39, 38; 15, 16, 40, 39; 16, 17, 41, 40; 17, 18, 42, 41; 18, 19, 43, 42; 19, 20, 44, 43; 20, 21, 45, 44; 21, 22, 46, 45; 22, 23, 47, 46; 23, 24, 48, 47; 24, 1, 25, 48; 25, 26, 50, 49; 26, 27, 51, 50; 27, 28, 52, 51; 28, 29, 53, 52; 29, 30, 54, 53; 30, 31, 55, 54; 31, 32, 56, 55; 32, 33, 57, 56; 33, 34, 58, 57; 34, 35, 59, 58; 35, 36, 60, 59; 36, 37, 61, 60; 37, 38, 62, 61; 38, 39, 63, 62; 39, 40, 64, 63; 40, 41, 65, 64; 41, 42, 66, 65; 42, 43, 67, 66; 43, 44, 68, 67; 44, 45, 69, 68; 45, 46, 70, 69; 46, 47, 71, 70; 47, 48, 72, 71; 48, 25, 49, 72; 49, 50, 74, 73; 50, 51, 75, 74; 51, 52, 76, 75; 52, 53, 77, 76; 53, 54, 78, 77; 54, 55, 79, 78; 55, 56, 80, 79; 56, 57, 81, 80; 57, 58, 82, 81; 58, 59, 83, 82; 59, 60, 84, 83; 60, 61, 85, 84; 61, 62, 86, 85; 62, 63, 87, 86; 63, 64, 88, 87; 64, 65, 89, 88; 65, 66, 90, 89; 66, 67, 91, 90; 67, 68, 92, 91; 68, 69, 93, 92; 69, 70, 94, 93; 70, 71, 95, 94; 71, 72, 96, 95; 72, 49, 73, 96; 73, 74, 98, 97; 74, 75, 99, 98; 75, 76, 100, 99; 76, 77, 101, 100; 77, 78, 102, 101; 78, 79, 103, 102; 79, 80, 104, 103; 80, 81, 105, 104; 81, 82, 106, 105; 82, 83, 107, 106; 83, 84, 108, 107; 84, 85, 109, 108; 85, 86, 110, 109; 86, 87, 111, 110; 87, 88, 112, 111; 88, 89, 113, 112; 89, 90, 114, 113; 90, 91, 115, 114; 91, 92, 116, 115; 92, 93, 117, 116; 93, 94, 118, 117; 94, 95, 119, 118; 95, 96, 120, 119; 96, 73, 97, 120] 'caras del cilindro: anillo j, generatriz i → [a, b, b + 24, a + 24]
@@ -103,10 +103,10 @@ X_c(k_0 + 3, :) = [p_pr, p_pr, p_pr]
 X_c(k_0 + 4, :) = [c_pr + R_pr, c_pr - R_pr, s_pr(3)]
 X_c(k_0 + 5, :) = [c_fi + R_fi, c_fi - R_fi, s_fi(3)]
 B_c = [k_0 + 1, k_0 + 2; k_0 + 3, k_0 + 4; k_0 + 4, k_0 + 5]
-q_b = [0, 0; 0, q_pr; q_pr, q_fi]
+q_barra = [0, 0; 0, q_pr; q_pr, q_fi]
 #show
 #: Cilindro coloreado por la presión media p (la que no importa en J2); barras: el **eje** hidrostático, la recta del eje al **punto de prueba** (q = 407.04, afuera) y el **retorno** del punto de prueba al **punto final** (q = 251.35, sobre la superficie). Gira, acerca con la rueda y pasa el cursor por las barras:
-#modelo3d(X_c, S_c, B_c, v_c, q_b)
+#modelo3d(X_c, S_c, B_c, p_media, q_barra)
 
 ### 4b · Corte 2D: el plano desviador (mirando a lo largo del eje del cilindro)
 #: Mirando el cilindro de punta se ve un **círculo** de radio √(2/3)·σ_y = 205.23 MPa. Las coordenadas del punto en ese plano son X = (σ₁ − σ₂)/√2 e Y = (σ₁ + σ₂ − 2σ₃)/√6. Prueba: (307.69, 125.62), a 332.35 del centro; final: (190.00, 77.57), a 205.23. **El retorno es radial**: los dos puntos y el centro están en una recta (125.62/307.69 = 77.57/190.00 = 0.408):

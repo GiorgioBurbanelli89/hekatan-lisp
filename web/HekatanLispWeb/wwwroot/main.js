@@ -319,6 +319,7 @@ const ACCIONES = {
   pdf: () => { if (view !== 'render') setView('render'); $('render').contentWindow?.postMessage({ hkCmd: 'print' }, '*'); },
   verMotor: async () => cargarTexto(await (await fetch('engine.lisp')).text(), 'engine.lisp'),
   compartir: () => compartir(),
+  abrirMS: () => abrirEnMathStudio(),
   // Dibujo: el bloque entra en el cursor (en una línea propia) y, si es una ventana, se ABRE
   // (el botón «✏ Dibujar / Editar» que la hoja pone en el resultado). 3D: arranca en Iso SO.
   dibujo2d: () => insertarDibujo('2d'),
@@ -384,6 +385,19 @@ async function compartir() {
       style="width:100%;margin-top:8px;padding:6px;font:12px Consolas,monospace;background:var(--editor);color:var(--text);border:1px solid var(--btn-border)">
     <div style="margin-top:6px;font-size:11px;color:var(--muted)">${url.length.toLocaleString()} caracteres${p.get('h') ? ' · la hoja va dentro del enlace' : ''}</div>`);
   const i = $('url-compartir'); i.focus(); i.select();
+}
+// «Abrir en Math Studio»: la MISMA hoja en Hekatan Math Studio web (nodos editables), en una pestaña nueva. Va dentro del
+// enlace (#lz= = deflate-raw + base64url, el formato del «Compartir» de Math Studio). Si el enlace sale muy largo, la hoja
+// se descarga como .lisp y Math Studio se abre para cargarla con Archivo > Abrir.
+const MATH_STUDIO = 'https://giorgioburbanelli89.github.io/hekatan-mathstudio-web/';
+async function abrirEnMathStudio() {
+  const t = sourceText();
+  const url = MATH_STUDIO + '#lz=' + await comprimir(t);
+  if (url.length <= 60000) { window.open(url, '_blank', 'noopener'); tostada('Abriendo la hoja en Hekatan Math Studio…'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' }));
+  a.download = (archivo || 'hoja.lisp').replace(/\.(lisp|hlisp)$/i, '') + '.lisp'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  window.open(MATH_STUDIO, '_blank', 'noopener');
+  aviso('<b style="color:var(--gold)">Hoja grande</b><br>Se descargó como <b>' + esc(a.download) + '</b>: en Math Studio usa <b>Archivo › Abrir</b> y elígela.');
 }
 // aviso corto abajo al centro, se va solo
 function tostada(texto) {

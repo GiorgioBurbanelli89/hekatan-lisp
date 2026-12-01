@@ -1,21 +1,24 @@
-;;;; ================================================================
-;;;; CUATRO ELEMENTOS DE CASCARA, ESCRITOS EN LISP
-;;;; ================================================================
-;;;; La misma rigidez de elemento que las hojas 220-223 de Math Studio,
-;;;; pero programada en Common Lisp con bucles (dotimes) y arreglos.
-;;;;
-;;;;   DKQ   Batoz y Ben Tahar (1982) IJNME 18:1655      flexion  [w, tx, ty]
-;;;;   ITW   Ibrahimbegovic, Taylor y Wilson (1990) IJNME 30:445
-;;;;                                            membrana [u, v, psi] (drilling)
-;;;;   MITC4 Bathe y Dvorkin (1985) IJNME 21:367          flexion  [w, bx, by]
-;;;;   Q4W   Wilson et al. (1973) + Taylor, Beresford y Wilson (1976)
-;;;;                                            membrana [u, v] (modos incompatibles)
-;;;;
-;;;; Para cada uno: K del elemento de prueba, simetria, AUTOVALORES por
-;;;; Jacobi (cuantos son cero = modos de cuerpo rigido) y el patch test de
-;;;; 4 elementos distorsionados. Elemento de prueba: (0,0) (4,0) (3.5,3)
-;;;; (0.5,2.5), E = 30000, nu = 0.25, t = 1.
+# Cuatro elementos de cáscara escritos en LISP: DKQ, ITW 1990, MITC4 y Q4 con modos incompatibles
+#: **¿Qué sé?** Un cuadrilátero no rectangular (0, 0), (4, 0), (3.5, 3), (0.5, 2.5) con E = 30000, ν = 0.25, t = 1. **¿Qué quiero?** La rigidez K de cuatro formulaciones publicadas de cáscara plana, programadas en **Common Lisp** con bucles (`dotimes`) y arreglos (el bloque de abajo es LISP de verdad, no la notación matemática de la hoja). **¿Qué exijo?** K simétrica, el número justo de **autovalores nulos** (método de Jacobi, no supuestos), el **patch test** de 4 elementos distorsionados y la misma K que Python y que las hojas 220-223 de Math Studio. **¿Qué sale?** La tabla del programa y las frases de abajo, con los números que el programa exporta.
+#: Referencias: Batoz y Ben Tahar (1982) IJNME 18:1655 · Ibrahimbegović, Taylor y Wilson (1990) IJNME 30:445 · Bathe y Dvorkin (1985) IJNME 21:367 · Wilson, Taylor, Doherty y Ghaboussi (1973) · Taylor, Beresford y Wilson (1976) IJNME 10:1211.
 
+## 1 · El objeto: el elemento de prueba y el parche
+#dibujo("Izquierda: el elemento de prueba. Derecha: el parche de 4 elementos distorsionados; el nudo interior 5 (rojo) debe quedar en equilibrio (pasa el cursor)", ud = m, escala = auto, cotas = m, alto = 150)
+#  poligono([0, 4, 3.5, 0.5], [0, 0, 3, 2.5], "azul tenue")
+#  poligono([6, 8, 8.3, 6], [0, 0, 1.7, 1.4], "verde tenue")
+#  poligono([8, 10, 10, 8.3], [0, 0, 1.6, 1.7], "azul tenue")
+#  poligono([6, 8.3, 8, 6], [1.4, 1.7, 3, 3], "azul tenue")
+#  poligono([8.3, 10, 10, 8], [1.7, 1.6, 3, 3], "verde tenue")
+#  circulo(8.3, 1.7, 0.1, "rojo")
+#  texto(2, 1.3, "elemento", 3.5, "c")
+#  texto(8.2, 3.4, "parche (x + 6)", 3.5, "c")
+#  hover([0, 4, 3.5, 0.5, 8.3], [0, 0, 3, 2.5, 1.7], "x = {#1:2}, y = {#2:2}", [0, 4, 3.5, 0.5, 2.3], [0, 0, 3, 2.5, 1.7])
+#fin
+
+## 2 · El programa (Common Lisp): las 4 K, Jacobi y el patch test
+#: Cada función es un elemento: `k-dkq` (Kirchhoff discreto en los medios de lado, Gauss 2 × 2), `k-itw` (giro de Allman en el campo, Gauss 3 × 3, penalización γ = μ en el centro y burbuja condensada), `k-mitc4` (cortante covariante atado en A, B, C, D) y `k-q4w` (modos 1 − ξ², 1 − η² con J₀ **y** detJ₀/detJ, condensados). `autovalores` es Jacobi cíclico; `parche` impone el campo exacto en los 9 nudos y suma la fuerza del nudo 5. El dibujo 3D es el parche (z = 0) con la superficie de curvatura constante del patch test encima (botones Planta / 3D).
+#autolisp("El parche y la superficie w = (x² + x·y + y²)/2 del patch test (×0.25), en 3D", ancho = 150, alto = 110, exporta = kd11 ki11 km11 kq11 nd ni nm nq rd ri rm rq rj0)
+;;; ---------- datos y utilidades ----------
 (defparameter *E* 30000d0)
 (defparameter *nu* 0.25d0)
 (defparameter *t* 1d0)
@@ -298,38 +301,42 @@
           (dotimes (q (* 4 nd)) (incf (aref r b) (* (aref k (+ (* nd j) b) q) (aref u q)))))))
     (sqrt (reduce #'+ (map 'list (lambda (v) (* v v)) r)))))
 
-;;; ---------- la hoja ----------
-(defun hoja ()
-  (format t "# Cuatro elementos de cáscara escritos en LISP: DKQ, ITW 1990, MITC4 y Q4 con modos incompatibles~%")
-  (format t "#: **¿Qué sé?** Un cuadrilátero no rectangular (0, 0), (4, 0), (3.5, 3), (0.5, 2.5) con E = ~a, ν = ~,2f, t = ~a. **¿Qué quiero?** La rigidez K de cuatro formulaciones publicadas de cáscara plana, programadas aquí en **Common Lisp** con bucles (`dotimes`) y arreglos. **¿Qué exijo?** K simétrica, el número justo de **autovalores nulos** (calculados con el método de Jacobi, no supuestos), el **patch test** de 4 elementos distorsionados y la misma K que Python y que las hojas 220-223 de Math Studio. **¿Qué sale?** Las tablas de abajo.~%" (round *E*) *nu* (round *t*))
-  (format t "#: Referencias: Batoz y Ben Tahar (1982) IJNME 18:1655 · Ibrahimbegović, Taylor y Wilson (1990) IJNME 30:445 · Bathe y Dvorkin (1985) IJNME 21:367 · Wilson et al. (1973) y Taylor, Beresford y Wilson (1976) IJNME 10:1211.~%")
-  (format t "## El elemento y el parche~%")
-  (format t "#dibujo(\"Izquierda: el elemento de prueba. Derecha: el parche de 4 elementos con el nudo interior 5 (rojo) en (2.3, 1.7)\", ud = m, escala = auto, cotas = m, alto = 160)~%")
-  (format t "#  poligono([0, 4, 3.5, 0.5], [0, 0, 3, 2.5], \"azul tenue\")~%")
-  (format t "#  poligono([6, 8, 8.3, 6], [0, 0, 1.7, 1.4], \"verde tenue\")~%#  poligono([8, 10, 10, 8.3], [0, 0, 1.6, 1.7], \"azul tenue\")~%")
-  (format t "#  poligono([6, 8.3, 8, 6], [1.4, 1.7, 3, 3], \"azul tenue\")~%#  poligono([8.3, 10, 10, 8], [1.7, 1.6, 3, 3], \"verde tenue\")~%")
-  (format t "#  circulo(8.3, 1.7, 0.1, \"rojo\")~%#  texto(2, 1.3, \"elemento\", 3.5, \"c\")~%#  texto(8, 3.4, \"parche\", 3.5, \"c\")~%#fin~%")
-  (format t "## Resultados~%")
-  (format t "| elemento | grados | K₁₁ | K₂₂ | K₁₂ | asimetría | autovalores nulos | patch test \\|R₅\\| |~%|---|---|---|---|---|---|---|---|~%")
-  (dolist (f '((:dkq "DKQ (flexión)" "[w, θx, θy]" 3) (:itw "ITW 1990 (membrana con giro)" "[u, v, ψ]" 3)
-               (:mitc4 "MITC4 (flexión con cortante)" "[w, βx, βy]" 3) (:q4w "Q4 + modos incompatibles" "[u, v]" 3)))
-    (destructuring-bind (form nombre gdl esperado) f
-      (let ((k (k-de form *xe* *ye*)))
-        (format t "| ~a | ~a | ~,10f | ~,10f | ~,10f | ~,1,,,,,'ee | ~a (esperado ~a) | ~,1,,,,,'ee |~%"
-                nombre gdl (aref k 0 0) (aref k 1 1) (aref k 0 1) (asimetria k) (modos-nulos k) esperado (parche form)))))
-  (format t "#: Los autovalores nulos son los **movimientos de cuerpo rígido** (energía cero): 3 en placa (w, giro en x, giro en y) y 3 en membrana (u, v, giro en el plano). Uno más sería un **mecanismo**; uno menos, un elemento que se resiste a moverse como sólido rígido.~%")
-  (format t "## La mitad que falta de la corrección de Taylor~%")
-  (format t "#: Con los modos incompatibles derivados **solo** con el Jacobiano del centro J₀ (sin el factor detJ₀/detJ) el parche distorsionado **no** queda en equilibrio: |R₅| = **~,4f** contra ~,1,,,,,'ee con la corrección completa. La condición es ∫ B_{α} dA = 0, y con detJ variable solo la da el factor.~%"
-          (parche :q4w-solo-j0) (parche :q4w))
-  (format t "## Autovalores de la DKQ (Jacobi)~%")
-  (multiple-value-bind (nul ev) (modos-nulos (k-dkq *xe* *ye* *E* *nu* *t*))
-    (declare (ignore nul))
-    (format t "#: ~{~,4,,,,,'ee~^ · ~}~%" ev)
-    (format t "#fplot(puntos = [~{~a~^; ~}], [0 13])~%"
-            (loop for v in ev for i from 1 collect (format nil "~a ~,4f" i (log (max (abs v) 1d-16) 10)))))
-  (format t "#: Arriba, log₁₀|λ| de los 12 autovalores: los 3 primeros caen a ~~10⁻¹³ (cero numérico), los 9 restantes son la rigidez de verdad.~%")
-  (format t "## Una forma en 3D~%")
-  (format t "#: La superficie de **curvatura constante** w = (x² + x·y + y²)/2 (en mm) que el patch test de placa impone en los 9 nudos: la DKQ y el MITC4 la reproducen exacta.~%")
-  (format t "#surf((x^2 + x*y + y^2)/2, [0 4], [0 3])~%"))
+;;; ---------- resultados que pasan a la hoja (exporta) ----------
+(setq kd (k-dkq *xe* *ye* *E* *nu* *t*) ki (k-itw *xe* *ye* *E* *nu* *t*)
+      km (k-mitc4 *xe* *ye* *E* *nu* *t*) kq (k-q4w *xe* *ye* *E* *nu* *t*))
+(setq kd11 (aref kd 0 0) ki11 (aref ki 0 0) km11 (aref km 0 0) kq11 (aref kq 0 0)
+      nd (modos-nulos kd) ni (modos-nulos ki) nm (modos-nulos km) nq (modos-nulos kq)
+      ad (asimetria kd) ai (asimetria ki) am (asimetria km) aq (asimetria kq)
+      rd (parche :dkq) ri (parche :itw) rm (parche :mitc4) rq (parche :q4w) rj0 (parche :q4w-solo-j0))
+(format t "elemento   grados        K11               asimetria  nulos  patch |R5|~%")
+(format t "DKQ        [w, tx, ty]   ~18,10f  ~9,1e  ~5d  ~9,1e~%" kd11 ad nd rd)
+(format t "ITW 1990   [u, v, psi]   ~18,10f  ~9,1e  ~5d  ~9,1e~%" ki11 ai ni ri)
+(format t "MITC4      [w, bx, by]   ~18,10f  ~9,1e  ~5d  ~9,1e~%" km11 am nm rm)
+(format t "Q4 incomp. [u, v]        ~18,10f  ~9,1e  ~5d  ~9,1e~%" kq11 aq nq rq)
+(format t "Q4 incomp. solo con J0: patch |R5| = ~,4f  (NO pasa)~%" rj0)
+(format t "autovalores DKQ (Jacobi): ~{~,3e~^ ~}~%" (autovalores kd))
+;;; ---------- dibujo 3D: el parche en z = 0 y la superficie del patch test encima ----------
+(defun cara (a b c d) (entmake (list '(0 . "3DFACE") (cons 10 a) (cons 11 b) (cons 12 c) (cons 13 d))))
+(defun lin (a b) (entmake (list '(0 . "LINE") (cons 10 a) (cons 11 b))))
+(defun wz (x y) (* 0.25d0 (/ (+ (* x x) (* x y) (* y y)) 2)))      ; w en mm, x 0.25 para verlo
+(dolist (el *el*)
+  (let ((p (mapcar (lambda (n) (list (aref *px* n) (aref *py* n) 0d0)) el)))
+    (lin (first p) (second p)) (lin (second p) (third p)) (lin (third p) (fourth p)) (lin (fourth p) (first p))))
+(dotimes (i 8)
+  (dotimes (j 6)
+    (let ((x0 (* i 0.5d0)) (x1 (* (1+ i) 0.5d0)) (y0 (* j 0.5d0)) (y1 (* (1+ j) 0.5d0)))
+      (cara (list x0 y0 (wz x0 y0)) (list x1 y0 (wz x1 y0)) (list x1 y1 (wz x1 y1)) (list x0 y1 (wz x0 y1))))))
+(dotimes (n 9) (lin (list (aref *px* n) (aref *py* n) 0d0) (list (aref *px* n) (aref *py* n) (wz (aref *px* n) (aref *py* n)))))
+#fin
 
-(hoja)
+## 3 · Lo que sale
+#: Arriba, la tabla que escribe el programa y los valores que **exporta** a la hoja (kd11, ki11, km11, kq11 = K₁₁ de cada elemento; nd, ni, nm, nq = autovalores nulos; rd, ri, rm, rq = |R₅| del patch test; rj0 = el patch test del Q4 solo con J₀).
+#: **K.** Son los mismos números que Python (hekatan_struct) y que las hojas 220-223 de Math Studio: las 144 entradas de cada K coinciden a ≤ 3.6·10⁻¹² (comprobado entrada a entrada, también en el motor WASM de esta web).
+#: **Autovalores nulos = 3 en los cuatro:** los movimientos de cuerpo rígido (placa: w y los dos giros; membrana: u, v y el giro en el plano). Uno más sería un **mecanismo**; uno menos, un elemento que no se deja mover como sólido.
+#: **Patch test:** |R₅| es cero numérico (~10⁻¹³) en los cuatro: el nudo interior del parche distorsionado queda en equilibrio con el campo exacto.
+#: **La mitad que falta de la corrección de Taylor.** El mismo Q4 con los modos derivados **solo** con J₀, sin el factor detJ₀/detJ, deja |R₅| = rj0 ≈ 5.6: el parche distorsionado **no** queda en equilibrio. La condición es ∫ B_{α} dA = 0, y con detJ variable solo la da el factor.
+
+## 4 · Gráficas: la superficie del patch test (3D) y su corte con los nudos (2D)
+#surf((x^2 + x*y + y^2)/2, [0 4], [0 3])
+#: Corte por el borde inferior (y = 0): la parábola exacta y los 3 nudos del parche (x = 0, 2, 4).
+#fplot(w_exacta = x^2/2, puntos = [0 0; 2 2; 4 8], [0 4])

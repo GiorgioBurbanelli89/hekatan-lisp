@@ -28,7 +28,7 @@ sumN = Simplify{xi*(xi - 1)/2 + (1 - xi^2) + xi*(xi + 1)/2} @@(they add up to 1:
 
 ## 3 · The B matrix and the stiffness: also with letters
 #: The strain is ε = du/dx. Since x = (1 + ξ)·L/2, d/dx = (2/L)·d/dξ. The derivatives of the shape functions with respect to ξ are ξ − ½, −2ξ, ξ + ½:
-B = Simplify{[xi - 1/2, -2*xi, xi + 1/2]*(2/L)} @@(B = dN/dx, written as a 3×1 column)
+B = Simplify{[xi - 1/2; -2*xi; xi + 1/2]*(2/L)} @@(B = dN/dx, written as a 3×1 column)
 #: B is written as a column, so the stiffness is k = ∫ B·E·A·Bᵀ dx. Changing to ξ, dx = (L/2)·dξ. The engine takes the integral **exactly**, without Gauss points:
 k = Simplify{Integral{E*A*(L/2)*B*transpose(B) @ xi = -1 : 1}} @@(k = EA/(3L)·[7 −8 1; −8 16 −8; 1 −8 7])
 #: It is a **formula**, not a pile of numbers: you can see that the stiffness grows with EA and drops with L.
@@ -54,11 +54,11 @@ sigma ='MPa @@(the same in megapascals)
 #: **Hand check.** u₃ = 50·2/(2·10⁸·0.001) = 100/200 000 = 0.0005 m = **0.5 mm**; σ = 50/0.001 = 50 000 kN/m² = **50 MPa**.
 #: Another case (for example L = 4 m or P = 80 kN) is again a single substitution into the same formula. A numerical program would assemble k again, integrate with Gauss and solve the system.
 
-## 6 · Charts: shape functions (2D) and the result as a surface (3D)
+## 6 · Charts: shape functions and displacement along the bar
 #: The three shape functions of the element: each one is 1 at its node and 0 at the other two:
 #fplot(N1 = xi*(xi - 1)/2, N2 = 1 - xi^2, N3 = xi*(xi + 1)/2, [-1 1])
-#: The formula u₃ = P·L/(E·A) gives the whole **surface** of results at once: length L (1…6 m) on one axis, force P (0…100 kN) on the other, and the height is the end displacement in mm (EA = 200 000 kN). Every point is a substitution, with no new calculation:
-#surf(y*x/200000*1000, [1 6], [0 100])
+#: Displacement along the bar: u(x) = P·x/(E·A), a straight line from 0 to 0.5 mm. The dots are the nodal values of the element (0; 0.25; 0.5 mm): they lie exactly on the line, because the formula was derived with letters:
+#fplot(u_formula = 0.25*x, u_nodes = [0 0; 1 0.25; 2 0.5], [0 2])
 
 ## 7 · Summary
 #: Symbolic derivation is not “a toy for formulas”. It gives the **closed-form result**: k = EA/(3L)·[…], u₃ = PL/(EA). After that, any numerical calculation is a substitution you can see and check by hand, not a black box with Gauss points. The same path works for beams, plates and shells: derive once, then the numbers.

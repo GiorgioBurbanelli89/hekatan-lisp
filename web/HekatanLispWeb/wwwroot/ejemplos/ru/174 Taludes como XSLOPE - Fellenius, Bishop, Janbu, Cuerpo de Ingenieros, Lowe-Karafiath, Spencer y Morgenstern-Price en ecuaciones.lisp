@@ -8,21 +8,21 @@
 ## 1 · Расчётный откос
 
 #: Однородный откос высотой 10 м с заложением 2:1 (горизонталь:вертикаль), подошва в точке (0; 0), бровка на высоте 10 м. Сухой c-φ грунт (u = 0). Это то же отношение c/(γ·H) = 0.05, что и в примере 1 Griffiths и Lane (1999) — одном из случаев, на которых проверяется XSLOPE.
-H = 10 'altura del talud [m]
-gamma = 20 'peso específico del suelo [kN/m3]
-c = 10 'cohesión efectiva [kPa]
-phi = 20 'ángulo de rozamiento efectivo [grados]
+H = 10 'высота откоса [m]
+gamma = 20 'удельный вес грунта [kN/m3]
+c = 10 'эффективное сцепление [kPa]
+phi = 20 'эффективный угол внутреннего трения [градусы]
 t_p = tan(phi·pi/180) 'tan φ
-n_s = 2 'pendiente del talud: metros en horizontal por cada metro en vertical
+n_s = 2 'уклон откоса: метров по горизонтали на каждый метр по вертикали
 #: Поверхность грунта: горизонтальна на отметке 0 перед подошвой, поднимается с уклоном 1/n_{s} до бровки и далее горизонтальна на отметке H:
 z_t(x) = min(max(x/n_s, 0), H)
 #: **Пробная окружность** (не критическая; нужна для сравнения методов на одной и той же поверхности скольжения). Проходит через подошву и выходит у бровки:
-x_c = 8 'centro del círculo, x [m]
-z_c = 22 'centro del círculo, z [m]
-R = sqrt(x_c^2 + z_c^2) 'radio: el círculo pasa por el pie (0; 0) [m]
+x_c = 8 'центр окружности, x [m]
+z_c = 22 'центр окружности, z [m]
+R = sqrt(x_c^2 + z_c^2) 'радиус: окружность проходит через подошву (0; 0) [m]
 z_o(x) = z_c - sqrt(R^2 - (x - x_c)^2)
-x_a = 0 'entrada por el pie [m]
-x_b = x_c + sqrt(R^2 - (z_c - H)^2) 'salida en la coronación [m]
+x_a = 0 'вход у подошвы [m]
+x_b = x_c + sqrt(R^2 - (z_c - H)^2) 'выход на гребне (бровке) откоса [m]
 #hide
 z_a0 = z_o(x_a)
 P_x = zeros(3, 1)
@@ -84,8 +84,8 @@ x_ct = x_ini + 0.25*H
 ## 2 · Отсеки
 
 #: Масса разрезается на n отсеков одинаковой ширины b. Основание каждого отсека — **хорда** окружности между двумя его границами:
-n = 20 'número de dovelas
-b = (x_b - x_a)/n 'ancho de cada dovela [m]
+n = 20 'число отсеков
+b = (x_b - x_a)/n 'ширина каждого отсека [m]
 #: Для каждого отсека i: α_{i} = наклон основания, Δℓ_{i} = b/cos α_{i} = длина основания, W_{i} = γ·(площадь) = вес, x_{i} = абсцисса центра, y_{i} = отметка центра основания.
 #hide
 W = zeros(n, 1)
@@ -115,11 +115,11 @@ cc = c*ones(n, 1)
 tp = t_p*ones(n, 1)
 uu = zeros(n, 1)
 #show
-W_T = sum(W) 'peso total de la masa que desliza [kN/m]
-a_min = min(al)·180/pi 'base más tendida (cerca del pie, negativa: sube hacia el pie) [grados]
-a_max = max(al)·180/pi 'base más empinada (bajo la coronación) [grados]
+W_T = sum(W) 'полный вес сползающей массы [kN/m]
+a_min = min(al)·180/pi 'наиболее пологое основание (у подошвы, отрицательное: поднимается к подошве) [градусы]
+a_max = max(al)·180/pi 'наиболее крутое основание (под гребнем) [градусы]
 #: Пример отсека для рисунков сил (главы 3, 4 и 6) — отсек номер k_{d}:
-k_d = 15 'dovela de ejemplo
+k_d = 15 'пример отсека
 #hide
 X_z = zeros(3*(n + 1), 1)
 Z_z = zeros(3*(n + 1), 1)
@@ -218,7 +218,7 @@ for k = 1:100
   F_B = sum((cc.*dl.*cos(al) + (W - uu.*dl.*cos(al)).*tp)./m_a)/sum(W.*sin(al))
 end
 #show
-F_Bishop = F_B 'Bishop simplificado
+F_Bishop = F_B 'Bishop упрощённый
 #hide
 m_ad = cos(a_d) + sin(a_d)*t_p/F_B
 N_Bd = (W_d - c*l_d*sin(a_d)/F_B)/m_ad
@@ -258,15 +258,15 @@ for k = 1:200
   F_J = sum((cc.*dl + (NN - uu.*dl).*tp).*cos(al))/sum(NN.*sin(al))
 end
 #show
-F_0 = F_J 'Janbu sin corregir
+F_0 = F_J 'Janbu без поправки
 #: Поскольку моменты не учитываются, у Janbu получается заниженное значение. Оно исправляется эмпирическим коэффициентом f_{0}, зависящим от глубины поверхности скольжения: d = максимальная стрела дуги относительно хорды, L = длина хорды:
 #: f_{0} = 1 + b_{1}·[d/L − 1.4·(d/L)²],   b_{1} = 0.67 (только c), 0.5 (c-φ), 0.31 (только φ). XSLOPE ограничивает d/L ≤ 1/2.8, где полином достигает максимума.
-L_c = sqrt((x_b - x_a)^2 + (z_o(x_b) - z_o(x_a))^2) 'largo de la cuerda entre la entrada y la salida [m]
-d_c = R - abs((x_b - x_a)·(z_o(x_a) - z_c) - (x_a - x_c)·(z_o(x_b) - z_o(x_a)))/L_c 'flecha del arco [m]
+L_c = sqrt((x_b - x_a)^2 + (z_o(x_b) - z_o(x_a))^2) 'длина хорды между входом и выходом [m]
+d_c = R - abs((x_b - x_a)·(z_o(x_a) - z_c) - (x_a - x_c)·(z_o(x_b) - z_o(x_a)))/L_c 'стрела дуги [m]
 r_dL = min(d_c/L_c, 1/2.8) 'd/L
-b_1 = 0.5 'suelo c-φ
-f_0 = 1 + b_1·(r_dL - 1.4·r_dL^2) 'factor de corrección de Janbu
-F_Janbu = f_0·F_0 'Janbu corregido
+b_1 = 0.5 'грунт c-φ
+f_0 = 1 + b_1·(r_dL - 1.4·r_dL^2) 'поправочный коэффициент Janbu
+F_Janbu = f_0·F_0 'Janbu скорректированный
 #hide
 x_m1 = (x_a + x_b)/2
 z_m1 = (z_a0 + H)/2
@@ -486,7 +486,7 @@ for j = 1:n + 1
 end
 F_C = raiz(1, TH, F_B, W_T, W, al, dl, cc, tp, uu, xm, yb, n)
 #show
-F_Corps = F_C 'Cuerpo de Ingenieros #2
+F_Corps = F_C 'Инженерный корпус США #2
 #hide
 T_C_x = zeros(3*(n + 1), 1)
 T_C_z = zeros(3*(n + 1), 1)
@@ -523,7 +523,7 @@ for j = 1:n + 1
 end
 F_L = raiz(1, TH, F_B, W_T, W, al, dl, cc, tp, uu, xm, yb, n)
 #show
-F_LoweK = F_L 'Lowe y Karafiath
+F_LoweK = F_L 'Lowe и Karafiath
 #hide
 T_L_x = zeros(3*(n + 1), 1)
 T_L_z = zeros(3*(n + 1), 1)
@@ -558,8 +558,8 @@ l_q = S_p(1)
 F_f = S_p(2)
 F_m = S_p(3)
 #show
-lambda_S = l_q 'λ de Spencer = tan θ
-theta_S = atan(l_q)·180/pi 'inclinación de las fuerzas entre dovelas [grados]
+lambda_S = l_q 'λ Spencer = tan θ
+theta_S = atan(l_q)·180/pi 'наклон межотсечных сил [градусы]
 #hide
 t_hS = atan(lambda_S)
 z_ZL = z_bL + 0.45*(z_tL - z_bL)
@@ -597,7 +597,7 @@ end
 #  texto(x_ini, H, "θ = {theta_S:1}° на всех границах, F = {F_Spencer:4}", 2.6, "i")
 #  hover(X_j, Zo_j, "θ = {#1:1}°", T_S_g)
 #fin
-dF_S = F_f - F_m 'comprobación: F de fuerzas − F de momentos (debe ser ≈ 0)
+dF_S = F_f - F_m 'проверка: F по силам − F по моментам (должно быть ≈ 0)
 #: **Что это значит:** это «строгий» метод, который XSLOPE рекомендует для проектирования: он не предполагает направление межотсечных сил, а **вычисляет** его.
 
 ## 10 · Morgenstern-Price
@@ -615,7 +615,7 @@ l_q = S_p(1)
 F_f = S_p(2)
 F_m = S_p(3)
 #show
-lambda_MP = l_q 'λ de Morgenstern-Price (con media onda de seno)
+lambda_MP = l_q 'λ Morgenstern-Price (с полуволной синуса)
 F_MP = (F_f + F_m)/2 'Morgenstern-Price
 #hide
 TH = zeros(n + 1, 1)
@@ -650,18 +650,18 @@ end
 #  texto(x_ini, H, "λ = {lambda_MP:3}, F = {F_MP:4}", 2.6, "i")
 #  hover(X_j, Zo_j, "θ = {#1:1}°", T_M_g)
 #fin
-dF_MP = F_f - F_m 'comprobación: F de fuerzas − F de momentos (debe ser ≈ 0)
+dF_MP = F_f - F_m 'проверка: F по силам − F по моментам (должно быть ≈ 0)
 #: **Что это значит:** самый общий метод. F почти не зависит от выбранной f(x); λ — зависит.
 
 ## 11 · Все семь методов вместе
 
-F_OMS = F_OMS 'Fellenius (solo momentos, sin fuerzas entre dovelas)
-F_Bishop = F_Bishop 'Bishop (momentos + vertical, fuerzas horizontales)
-F_Janbu = F_Janbu 'Janbu corregido (solo fuerzas, sin cortante entre dovelas)
-F_Corps = F_Corps 'Cuerpo de Ingenieros #2 (solo fuerzas, θ = terreno)
-F_LoweK = F_LoweK 'Lowe-Karafiath (solo fuerzas, θ = promedio terreno y base)
-F_Spencer = F_Spencer 'Spencer (todo, θ constante)
-F_MP = F_MP 'Morgenstern-Price (todo, θ = λ·f(x))
+F_OMS = F_OMS 'Fellenius (только моменты, без межотсечных сил)
+F_Bishop = F_Bishop 'Bishop (моменты + вертикаль, горизонтальные силы)
+F_Janbu = F_Janbu 'Janbu скорректированный (только силы, без сдвига между отсеками)
+F_Corps = F_Corps 'Инженерный корпус США #2 (только силы, θ = рельеф)
+F_LoweK = F_LoweK 'Lowe-Karafiath (только силы, θ = среднее рельефа и основания)
+F_Spencer = F_Spencer 'Spencer (всё, θ постоянный)
+F_MP = F_MP 'Morgenstern-Price (всё, θ = λ·f(x))
 #hide
 F_v = zeros(7, 1)
 B_x = zeros(7, 1)

@@ -38,6 +38,7 @@
   // frases que pone el MOTOR en los resultados: siguen el idioma de la HOJA
   const RES = [
     [/^Esc\. 1:/, 'Scale 1:'], [/ · geometría en m/, ' · geometry in m'], [/ · cotas en m/, ' · dimensions in m'], [/ · cotas en cm/, ' · dimensions in cm'], [/ · cotas en mm/, ' · dimensions in mm'],
+    [/ \(sobre la malla: (\d+) elementos, (\d+) nudos\)/, ' (on the mesh: $1 elements, $2 nodes)'],
     [/^mapa de\s+/, 'map of  '], [/\s+\(planta\)\s*$/, '  (plan)'],
     [/arrastra para girar, rueda para acercar, cursor para leer/, 'drag to rotate, wheel to zoom, hover to read'], [/arrastra para girar/, 'drag to rotate'],
     [/^losa: /, 'slab: '], [/ · barras: /, ' · bars: '], [/^malla del modelo: nudos, elementos y apoyos$/, 'model mesh: nodes, elements and supports'],
@@ -68,6 +69,7 @@
   ];
   const RES_RU = [
     [/^Esc\. 1:/, 'Масштаб 1:'], [/ · geometría en m/, ' · геометрия в м'], [/ · cotas en m/, ' · размеры в м'], [/ · cotas en cm/, ' · размеры в см'], [/ · cotas en mm/, ' · размеры в мм'],
+    [/ \(sobre la malla: (\d+) elementos, (\d+) nudos\)/, ' (на сетке: элементов $1, узлов $2)'],
     [/^mapa de\s+/, 'карта  '], [/\s+\(planta\)\s*$/, '  (план)'],
     [/arrastra para girar, rueda para acercar, cursor para leer/, 'тяните для поворота, колесо — масштаб, курсор — значение'], [/arrastra para girar/, 'тяните для поворота'],
     [/^losa: /, 'плита: '], [/ · barras: /, ' · стержни: '], [/^malla del modelo: nudos, elementos y apoyos$/, 'сетка модели: узлы, элементы и опоры'],

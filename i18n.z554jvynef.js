@@ -178,7 +178,7 @@
   // el resultado de Hekatan LISP va en un iframe (srcdoc): sus frases del motor también siguen el idioma de la HOJA
   function engancha(f) {
     if (f._hkI18n) return; f._hkI18n = 1;
-    const hook = () => { try { const d = f.contentDocument; if (!d || !d.body) return; d.documentElement.lang = HO; if (HO === 'es') return; nodo(d.body);
+    const hook = () => { try { const d = f.contentDocument; if (!d || !d.body) return; d.documentElement.lang = HO; if (HO === 'es' && UI === 'es') return;          // con la interfaz en otro idioma también entra: rótulos .lp-tag nodo(d.body);
       new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'childList') m.addedNodes.forEach(nodo); else if (m.type === 'characterData') texto(m.target); } }).observe(d.body, { childList: true, subtree: true, characterData: true }); } catch (e) { /* otro origen */ } };
     f.addEventListener('load', hook); hook();
   }

@@ -371,7 +371,11 @@ async function compartir() {
   if (archivo && ejemploTexto !== null && t === ejemploTexto) p.set('ej', numeroDeEjemplo(archivo));
   else {
     try { p.set('s', await guardarEnNube(t)); }
-    catch { p.set('h', await comprimir(t)); }    // sin red o sin servicio: la hoja va dentro
+    catch {      // sin red: NO se arma un enlace largo (Jorge: ningún enlace con muchos caracteres); se descarga la hoja para compartirla como archivo
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' }));
+      a.download = (archivo || 'hoja.lisp').replace(/\.(lisp|hlisp)$/i, '') + '.lisp'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      aviso('<b style="color:var(--gold)">Sin internet</b><br>El enlace corto necesita red. Se descargó <b>' + esc(a.download) + '</b>: compártelo como archivo.'); return;
+    }
   }
   if (op !== 'simplify') p.set('op', op);
   if (view !== 'render') p.set('v', view);
@@ -392,8 +396,8 @@ async function compartir() {
 const MATH_STUDIO = 'https://giorgioburbanelli89.github.io/hekatan-mathstudio-web/';
 async function abrirEnMathStudio() {
   const t = sourceText();
-  const url = MATH_STUDIO + '#lz=' + await comprimir(t);
-  if (url.length <= 60000) { window.open(url, '_blank', 'noopener'); tostada('Abriendo la hoja en Hekatan Math Studio…'); return; }
+  let k = null; try { k = await guardarEnNube(t); } catch { }          // siempre enlace CORTO (#s=); sin red: se descarga el .lisp
+  if (k) { window.open(MATH_STUDIO + '#s=' + encodeURIComponent(k), '_blank', 'noopener'); tostada('Abriendo la hoja en Hekatan Math Studio…'); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' }));
   a.download = (archivo || 'hoja.lisp').replace(/\.(lisp|hlisp)$/i, '') + '.lisp'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   window.open(MATH_STUDIO, '_blank', 'noopener');

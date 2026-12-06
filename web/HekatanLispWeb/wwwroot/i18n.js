@@ -44,7 +44,7 @@
     [/^losa: /, 'slab: '], [/ · barras: /, ' · bars: '], [/^malla del modelo: nudos, elementos y apoyos$/, 'model mesh: nodes, elements and supports'],
     [/^sólido de hexaedros \(se gira con el ratón\)$/, 'hexahedral solid (rotate with the mouse)'],
     [/^Gráfica$/, 'Chart'], [/^de Hekatan LISP · con los valores de la hoja$/, 'from Hekatan LISP · with the values of the sheet'], [/^‹› código$/, '‹› code'],
-    [/^Dibujo$/, 'Drawing'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #drawing · with the values of the sheet'],
+    [/^Dibujo$/, 'Drawing'], [/^Renderizado$/, 'Rendered'], [/^Texto plano$/, 'Plain text'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #drawing · with the values of the sheet'],
   ];
   const PAT_RU = [
     [/^Abierto: /, 'Открыто: '], [/^Abriendo /, 'Открываю '], [/^listo en /, 'готово за '], [/^calculando… ?/, 'вычисление… '],
@@ -75,7 +75,7 @@
     [/^losa: /, 'плита: '], [/ · barras: /, ' · стержни: '], [/^malla del modelo: nudos, elementos y apoyos$/, 'сетка модели: узлы, элементы и опоры'],
     [/^sólido de hexaedros \(se gira con el ratón\)$/, 'тело из гексаэдров (вращается мышью)'],
     [/^Gráfica$/, 'График'], [/^de Hekatan LISP · con los valores de la hoja$/, 'из Hekatan LISP · со значениями листа'], [/^‹› código$/, '‹› код'],
-    [/^Dibujo$/, 'Чертёж'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #dibujo · со значениями листа'],
+    [/^Dibujo$/, 'Чертёж'], [/^Renderizado$/, 'Вывод'], [/^Texto plano$/, 'Простой текст'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #dibujo · со значениями листа'],
   ];
   const PATS = { en: PAT, ru: PAT_RU }, RESS = { en: RES, ru: RES_RU };
   let D = null;
@@ -90,7 +90,7 @@
   function traduceRes(t) { if (!t) return null; let r = t, c = false; for (const [re, en] of (RESS[HO] || RES)) if (re.test(r)) { r = r.replace(re, en); c = true; } return c ? r : null; }
   function texto(n) {
     const p = n.parentElement; if (!p || editor(p) || p.closest('#hk-idioma-menu, #hk-trad')) return;
-    const r = (fuera(p) || p.classList.contains('pg')) ? (UI !== 'es' ? traduce(n.nodeValue) : null) : (HO !== 'es' ? traduceRes(n.nodeValue) : null);
+    const r = (fuera(p) || p.classList.contains('pg') || p.classList.contains('lp-tag')) ? (UI !== 'es' ? traduce(n.nodeValue) : null) : (HO !== 'es' ? traduceRes(n.nodeValue) : null);
     if (r !== null && r !== n.nodeValue) n.nodeValue = r;
   }
   function atributos(x) { if (UI === 'es' || !fuera(x) || x.closest('#hk-idioma-menu, #hk-trad')) return; for (const a of ['title', 'placeholder', 'aria-label']) { const v = x.getAttribute(a); if (v) { const r = traduce(v); if (r !== null && r !== v) x.setAttribute(a, r); } } }
@@ -178,7 +178,7 @@
   // el resultado de Hekatan LISP va en un iframe (srcdoc): sus frases del motor también siguen el idioma de la HOJA
   function engancha(f) {
     if (f._hkI18n) return; f._hkI18n = 1;
-    const hook = () => { try { const d = f.contentDocument; if (!d || !d.body) return; d.documentElement.lang = HO; if (HO === 'es') return; nodo(d.body);
+    const hook = () => { try { const d = f.contentDocument; if (!d || !d.body) return; d.documentElement.lang = HO; if (HO === 'es' && UI === 'es') return;          // con la interfaz en otro idioma también entra: rótulos .lp-tag nodo(d.body);
       new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'childList') m.addedNodes.forEach(nodo); else if (m.type === 'characterData') texto(m.target); } }).observe(d.body, { childList: true, subtree: true, characterData: true }); } catch (e) { /* otro origen */ } };
     f.addEventListener('load', hook); hook();
   }

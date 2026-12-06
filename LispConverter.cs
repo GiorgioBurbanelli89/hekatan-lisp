@@ -604,6 +604,7 @@ namespace HekatanLisp
             if (n.Op == "solver") return SolverToLab(n);
             if (n.IsAtom) return SafeName(n.Atom);
             if (n.Op == "neg") return "-" + ToLab(n.A, 3);
+            if (n.Op == "-" && n.A != null && n.A.IsAtom && n.A.Atom == "0") return "-" + ToLab(n.B, 3);          // el menos unario viaja como (- 0 x): «[2 -1]», no «[2 0 - 1]»
             if (n.Op == "fn")
             {
                 if (n.Atom == "deriv") return "diff(" + string.Join(", ", n.Items.Select(x => ToLab(x, 0))) + ")";

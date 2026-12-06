@@ -109,5 +109,14 @@
 "🌐 Ver en línea": "🌐 Открыть онлайн",
 "🌐 Ver en línea (navegador)": "🌐 Открыть онлайн (браузер)",
 "🌐 En línea": "🌐 Онлайн",
-"Abre esta hoja en la web pública (en el navegador), en el mismo idioma, para verla o compartirla desde ahí": "Открывает этот лист на общедоступном сайте (в браузере) на том же языке, чтобы посмотреть или поделиться им оттуда"
+"Abre esta hoja en la web pública (en el navegador), en el mismo idioma, para verla o compartirla desde ahí": "Открывает этот лист на общедоступном сайте (в браузере) на том же языке, чтобы посмотреть или поделиться им оттуда",
+"escribes: expresión LISP (símbolo — NO ejecutable; para correr usa «LISP completo»)": "вы пишете: выражение LISP (символ — НЕ исполняется; для запуска — «Полный LISP»)",
+"escribes: LISP completo (cópialo entero a un .lisp y córrelo)": "вы пишете: полный LISP (скопируйте целиком в файл .lisp и запустите)",
+"escribes: Hekatan Lab / MATLAB (cópialo a Hekatan Lab; aquí no corre)": "вы пишете: Hekatan Lab / MATLAB (скопируйте в Hekatan Lab; здесь не выполняется)",
+"escribes: LISP (programa — no se convierte a texto plano por línea)": "вы пишете: LISP (программа — построчно в простой текст не переводится)",
+"resultado — forma LISP": "результат — форма LISP",
+"resultado — texto plano": "результат — простой текст",
+"resultado — 3 formas (Renderizado · LISP · Texto plano)": "результат — 3 формы (вывод · LISP · простой текст)",
+"Renderizado": "Вывод",
+"Texto plano": "Простой текст"
 }

@@ -165,7 +165,13 @@ function calcularYMostrar() {
   catch (e) { out = view === 'render' || view === 'learn' ? `<pre style="color:#c0392b">${esc(String(e))}</pre>` : String(e); }
   const render = view === 'render' || view === 'learn';
   $('render').hidden = !render; $('texto').hidden = render;
+function rotulosLp(h) {
+  let L = 'es'; try { L = (window.HKI18N && HKI18N.idiomaUI) || 'es'; } catch (e) { }
+  const T = { en: ['Rendered', 'Plain text'], ru: ['Вывод', 'Простой текст'] }[L]; if (!T) return h;
+  return String(h).replace(/(<span class="lp-tag">)Renderizado</g, '$1' + T[0] + '<').replace(/(<span class="lp-tag">)Texto plano</g, '$1' + T[1] + '<');
+}
 const arreglaPuntos = (h) => String(h).replace(' function val(s,x){var X=s.x,Y=s.y,n=X.length,b=null;', ' function val(s,x,tol){var X=s.x,Y=s.y,n=X.length,b=null;if(n===1){return (X[0]!=null&&Math.abs(X[0]-x)<=tol)?Y[0]:null;}').replace('var v=val(S[k],x);', 'var v=val(S[k],x,(hi-lo)*0.03);');          // #fplot: serie de UN punto solo cerca de él (el motor publicado aún no lo trae)
+  if (render) out = rotulosLp(out);          // «Renderizado / Texto plano» de la vista 3 formas en el idioma de la interfaz (el iframe es sandbox: i18n.js no entra)
   if (render) $('render').srcdoc = conPosicion(IDIOMA === 'en' ? arreglaPuntos(out).replace(/<html(?![^>]*lang=)/i, '<html lang="en"') : arreglaPuntos(out)); else $('texto').textContent = out;          // EN: el visor (lienzos 3D) lee lang del documento
 }
 // Recalcular NO manda arriba: se repone donde estaba el lector; si estaba al final (escribiendo la

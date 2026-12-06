@@ -106,7 +106,8 @@
   const T = (es, en, ru) => (UI === 'es' ? es : UI === 'ru' && ru ? ru : en);
   function recarga() {          // el ?lang= del enlace mandaría otra vez el idioma viejo: se quita antes de recargar
     const n = CFG.actual(); const q = location.search.replace(/[?&]lang=[a-z]+/g, '').replace(/^&/, '?');
-    location.replace(location.pathname + q + (n ? CFG.enlace(n) : location.hash)); if (!n) location.reload(); }
+    const u = location.pathname + q + (n ? CFG.enlace(n) : location.hash);          // con #ej=212 la dirección es la MISMA: replace() no recargaba y el idioma no cambiaba
+    history.replaceState(null, '', u); location.reload(); }
   function boton() {
     const m = document.querySelector(CFG.menu); if (!m || document.getElementById('hk-idioma')) return;
     const b = document.createElement('button'); b.id = 'hk-idioma'; b.type = 'button';

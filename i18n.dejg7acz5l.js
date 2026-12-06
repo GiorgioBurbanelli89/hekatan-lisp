@@ -102,7 +102,9 @@
   }
   // ---------------------------------------------------------------- botón «🌐 Idioma» con sus opciones
   const T = (es, en, ru) => (UI === 'es' ? es : UI === 'ru' && ru ? ru : en);
-  function recarga() { const n = CFG.actual(); if (n) location.hash = CFG.enlace(n); location.reload(); }
+  function recarga() {          // el ?lang= del enlace mandaría otra vez el idioma viejo: se quita antes de recargar
+    const n = CFG.actual(); const q = location.search.replace(/[?&]lang=[a-z]+/g, '').replace(/^&/, '?');
+    location.replace(location.pathname + q + (n ? CFG.enlace(n) : location.hash)); if (!n) location.reload(); }
   function boton() {
     const m = document.querySelector(CFG.menu); if (!m || document.getElementById('hk-idioma')) return;
     const b = document.createElement('button'); b.id = 'hk-idioma'; b.type = 'button';
@@ -113,9 +115,9 @@
     mn.style.cssText = 'position:fixed;z-index:10000;display:none;background:#fffdf6;border:1px solid #b08a2e;border-radius:8px;box-shadow:0 4px 14px #0003;padding:6px 0;font:13px Segoe UI,sans-serif;color:#222;min-width:290px';
     const op = (txt, fn, marca) => { const d = document.createElement('div'); d.textContent = (marca === undefined ? '   ' : marca ? '✓ ' : '   ') + txt; d.style.cssText = 'padding:5px 14px;cursor:pointer;white-space:pre'; d.onmouseenter = () => { d.style.background = '#f3e5b8'; }; d.onmouseleave = () => { d.style.background = ''; }; d.onclick = (e) => { e.stopPropagation(); mn.style.display = 'none'; fn(); }; mn.appendChild(d); };
     const sep = () => { const h = document.createElement('div'); h.style.cssText = 'border-top:1px solid #e6d7a8;margin:4px 0'; mn.appendChild(h); };
-    op(T('Todo en English (interfaz y hoja)', 'Everything in English (interface and sheet)', 'Всё на английском (интерфейс и лист)'), () => { pon('hk-idioma-ui', 'en'); pon('hk-idioma-hoja', 'en'); recarga(); }, UI === 'en' && HO === 'en');
-    op(T('Todo en español (interfaz y hoja)', 'Everything in Spanish (interface and sheet)', 'Всё на испанском (интерфейс и лист)'), () => { pon('hk-idioma-ui', 'es'); pon('hk-idioma-hoja', 'es'); recarga(); }, UI === 'es' && HO === 'es');
-    op(T('Todo en русский (interfaz y hoja)', 'Everything in Russian (interface and sheet)', 'Всё на русском (интерфейс и лист)'), () => { pon('hk-idioma-ui', 'ru'); pon('hk-idioma-hoja', 'ru'); recarga(); }, UI === 'ru' && HO === 'ru');
+    op('🇪🇸 Español', () => { pon('hk-idioma-ui', 'es'); pon('hk-idioma-hoja', 'es'); recarga(); }, UI === 'es' && HO === 'es');
+    op('🇬🇧 English', () => { pon('hk-idioma-ui', 'en'); pon('hk-idioma-hoja', 'en'); recarga(); }, UI === 'en' && HO === 'en');
+    op('🇷🇺 Русский', () => { pon('hk-idioma-ui', 'ru'); pon('hk-idioma-hoja', 'ru'); recarga(); }, UI === 'ru' && HO === 'ru');
     sep();
     op(T('Solo la barra de menús: ', 'Menus only: ', 'Только меню: ') + (UI !== 'es' ? T('pasar a español', 'switch to Spanish', 'перейти на испанский') : T('pasar a English', 'switch to English', 'перейти на английский')), () => { pon('hk-idioma-ui', UI !== 'es' ? 'es' : 'en'); recarga(); });
     op(T('Solo la hoja: ', 'Sheet only: ', 'Только лист: ') + (HO !== 'es' ? T('pasar a español', 'switch to Spanish', 'перейти на испанский') : T('pasar a English', 'switch to English', 'перейти на английский')), () => { pon('hk-idioma-hoja', HO !== 'es' ? 'es' : 'en'); recarga(); });

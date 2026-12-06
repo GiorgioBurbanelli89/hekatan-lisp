@@ -862,6 +862,14 @@ namespace HekatanLisp
         {
             // restaura el case original (el motor bajó "L"→"l", "EI"→"ei", …)
             if (CaseMap.Count > 0 && CaseMap.TryGetValue(name, out var orig)) name = orig;
+            // FRACCION con doble guion bajo (token de Hekatan Lab): dN_1__dxi -> dN1/dxi. Prefijo `part` = ∂; `d` + letra griega = d recta.
+            int dbl = name.IndexOf("__", StringComparison.Ordinal);
+            if (dbl > 0 && dbl + 2 < name.Length)
+            {
+                string FracParte(string t) => t.Length > 4 && t.StartsWith("part", StringComparison.Ordinal) ? "<span class=\"m-fn\">∂</span>" + VarHtml(t.Substring(4))
+                    : t.Length > 1 && t[0] == 'd' && Greek.ContainsKey(t.Substring(1)) ? "<span class=\"m-fn\">d</span>" + VarHtml(t.Substring(1)) : VarHtml(t);
+                return "<span class=\"m-frac\"><span class=\"m-frn\">" + FracParte(name.Substring(0, dbl)) + "</span><span class=\"m-frd\">" + FracParte(name.Substring(dbl + 2)) + "</span></span>";
+            }
             // primas: apóstrofos al FINAL del nombre → ′ ″ ‴ (superíndice).  H1' = H₁′,  H1'' = H₁″
             string primes = "";
             while (name.Length > 1 && name[name.Length - 1] == '\'') { primes += "&prime;"; name = name.Substring(0, name.Length - 1); }
@@ -901,7 +909,7 @@ namespace HekatanLisp
             var deco = vecArrow ? Over("&#8594;", DecorateBase(baseN)) : DecorateBase(baseN);   // theta→θ, Fvec→F⃗…
             var h = "<span class=\"m-var\">" + deco + "</span>";
             if (primaEnBase && primes.Length > 0) { h += "<sup class=\"m-sup\">" + primes + "</sup>"; primes = ""; }
-            if (sub.Length > 0) h += "<sub class=\"m-sub\">" + System.Net.WebUtility.HtmlEncode(sub) + "</sub>";
+            if (sub.Length > 0) h += "<sub class=\"m-sub\">" + string.Join(",", sub.Split('_').Select(q => GreekSym(q))) + "</sub>";   // segundo `_` = coma (N_1_xi -> N1,ξ), como en Hekatan Lab
             if (primes.Length > 0) h += "<sup class=\"m-sup\">" + primes + "</sup>";
             return h;
         }
@@ -1069,6 +1077,10 @@ namespace HekatanLisp
                     // escalar o variable J → |J|
                     return "<span class=\"m-detbar\">|</span>" + arg0 + "<span class=\"m-detbar\">|</span>";
                 }
+                case "lsolve" when n.Items.Count == 2:          // resolver K·u = F se escribe como en los libros: K⁻¹·F (no «clsolve(K, F)» en texto; Jorge, 24-nov-2026)
+                case "clsolve" when n.Items.Count == 2:
+                case "slsolve" when n.Items.Count == 2:
+                    return "<span class=\"m-transp-wrap\">" + FlexSafe(ToHtml(n.Items[0], 5)) + "<span class=\"m-transp\">−1</span></span><span class=\"m-op\">·</span>" + ToHtml(n.Items[1], 5);
                 case "inv":   // inversa en notación matemática: J⁻¹ (superíndice −1, arriba-derecha)
                     return "<span class=\"m-transp-wrap\">" + FlexSafe(ToHtml(n.Items.Count > 0 ? n.Items[0] : null, 5)) +
                            "<span class=\"m-transp\">−1</span></span>";
@@ -1652,6 +1664,46 @@ table.hk-obs td:nth-child(3){min-width:22em;}
                     return "\x0e" + (literales.Count - 1) + "\x0e";
                 });
             }
+            // «texto $ecuación$ texto»: lo que va entre $…$ se dibuja como MATEMÁTICA (fracciones, ∂, subíndices) con el mismo motor de las líneas de cálculo; si no se entiende, queda tal cual
+            if (t != null && t.IndexOf('$') >= 0)
+                t = Regex.Replace(t, @"\$([^$]+)\$", m =>
+                {
+                    try
+                    {
+                        // SISTEMA de ecuaciones con llave (Jorge, 24-nov-2026): «$2*x - y = 1; x + 3*y = 4$» → { cada ecuación en su fila, alineadas en el «=»
+                        {
+                            string ecs = m.Groups[1].Value.Trim(); var partes = new List<string>(); int pr = 0, i0 = 0;
+                            for (int i = 0; i < ecs.Length; i++) { char c = ecs[i]; if (c == '(' || c == '{' || c == '[') pr++; else if (c == ')' || c == '}' || c == ']') pr--; else if (c == ';' && pr == 0) { partes.Add(ecs.Substring(i0, i - i0)); i0 = i + 1; } }
+                            partes.Add(ecs.Substring(i0)); partes.RemoveAll(q => q.Trim().Length == 0);
+                            if (partes.Count > 1)
+                            {
+                                var cel = new System.Text.StringBuilder();
+                                foreach (var pe in partes)
+                                {
+                                    var ls = new List<string>(); int p2 = 0, j0 = 0; string e2 = pe.Trim();
+                                    for (int i = 0; i < e2.Length; i++) { char c = e2[i]; if (c == '(' || c == '{' || c == '[') p2++; else if (c == ')' || c == '}' || c == ']') p2--; else if (c == '=' && p2 == 0 && (i == 0 || "=<>!".IndexOf(e2[i - 1]) < 0) && (i + 1 >= e2.Length || e2[i + 1] != '=')) { ls.Add(e2.Substring(j0, i - j0)); j0 = i + 1; } }
+                                    ls.Add(e2.Substring(j0)); var hl = new List<string>();
+                                    foreach (var ld in ls) { var tr = ParseMath(ld.Trim()); if (tr == null) return m.Value; hl.Add(ToHtml(tr)); }
+                                    if (hl.Count == 2) cel.Append("<span class=\"m-expr\" style=\"justify-self:end\">" + hl[0] + "</span><span class=\"m-op\">=</span><span class=\"m-expr\">" + hl[1] + "</span>");
+                                    else cel.Append("<span class=\"m-expr\" style=\"grid-column:1 / span 3\">" + string.Join("<span class=\"m-op\"> = </span>", hl) + "</span>");
+                                }
+                                literales.Add("<span class=\"hk-sis\" style=\"display:inline-flex;align-items:stretch;vertical-align:middle;margin:.25em 0\"><svg viewBox=\"0 0 10 100\" preserveAspectRatio=\"none\" style=\"width:.65em;flex:none;overflow:visible\"><path d=\"M9.5,1 C3.5,1 6.5,47 1,50 C6.5,53 3.5,99 9.5,99\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" vector-effect=\"non-scaling-stroke\"/></svg><span style=\"display:inline-grid;grid-template-columns:auto auto auto;column-gap:.35em;row-gap:.3em;align-items:center;padding:.15em 0 .15em .35em\">" + cel + "</span></span>");
+                                return "\x0e" + (literales.Count - 1) + "\x0e";
+                            }
+                        }
+                        // el «=» (igualdad, no asignación) parte la ecuación en lados: cada lado se dibuja con el motor y se unen con « = »
+                        string ec = m.Groups[1].Value.Trim(); var lados = new List<string>(); int prof = 0, ini = 0;
+                        for (int i = 0; i < ec.Length; i++)
+                        {
+                            char c = ec[i]; if (c == '(' || c == '{' || c == '[') prof++; else if (c == ')' || c == '}' || c == ']') prof--;
+                            else if (c == '=' && prof == 0 && (i == 0 || "=<>!".IndexOf(ec[i - 1]) < 0) && (i + 1 >= ec.Length || ec[i + 1] != '=')) { lados.Add(ec.Substring(ini, i - ini)); ini = i + 1; }
+                        }
+                        lados.Add(ec.Substring(ini)); var hs = new List<string>();
+                        foreach (var ld in lados) { var tr = ParseMath(ld.Trim()); if (tr == null) return m.Value; hs.Add(ToHtml(tr)); }
+                        literales.Add("<span class=\"m-expr\">" + string.Join("<span class=\"m-op\"> = </span>", hs) + "</span>"); return "\x0e" + (literales.Count - 1) + "\x0e";
+                    }
+                    catch { return m.Value; }
+                });
             t = System.Net.WebUtility.HtmlEncode(t ?? "");
             // subindice/superindice EXPLICITOS:  x^{2}  ·  N_{1}  — ANTES que @{expr}/{expr}: si no,
             // "{2}" (sin @ ni ^/_ real) se confunde con el alias de VALOR de abajo y {2} se sustituye
@@ -1853,6 +1905,7 @@ table.hk-obs td:nth-child(3){min-width:22em;}
         public static string RenderPage(string text, bool fromLisp, int[] srcLinea)
         {
             var body = new StringBuilder();
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^([ \t]*)&&[ \t]?", "$1");          // «&& …» (marca de Math Studio): se quita; la línea baja a una fila normal
             var todas = text.Replace("\r", "").Split('\n');
             if (srcLinea != null && srcLinea.Length != todas.Length) srcLinea = null;
             int kLinea = -1;
@@ -2419,6 +2472,7 @@ document.addEventListener('mouseup',function(){
         }
 
         // ---------- grafica SVG de una o varias funciones f(var) sobre [lo,hi] ----------
+        static int _clipPlot;
         public static string PlotSvg(string var, double lo, double hi, List<(string name, N tree)> fns,
                                      List<(string name, double[] xs, double[] ys)> dots = null)
         {
@@ -2496,8 +2550,8 @@ document.addEventListener('mouseup',function(){
             // caja
             sb.Append("<rect x=\"").Append(pL).Append("\" y=\"").Append(pT).Append("\" width=\"").Append(W - pL - pR)
               .Append("\" height=\"").Append(H - pT - pB).Append("\" fill=\"none\" stroke=\"var(--mut)\" stroke-width=\"1.2\"/>");
-            // etiqueta eje X
-            sb.Append("<text x=\"").Append((pL + W - pR) / 2).Append("\" y=\"").Append(H - 6).Append("\" fill=\"var(--fg)\" font-size=\"12\" font-style=\"italic\" text-anchor=\"middle\">").Append(System.Net.WebUtility.HtmlEncode(PrettyLabel(var))).Append("</text>");
+            // etiqueta eje X (solo series de datos: el eje NO es la «x» de una fórmula; no se pone una «x» genérica)
+            if (fns.Count > 0) sb.Append("<text x=\"").Append((pL + W - pR) / 2).Append("\" y=\"").Append(H - 6).Append("\" fill=\"var(--fg)\" font-size=\"12\" font-style=\"italic\" text-anchor=\"middle\">").Append(System.Net.WebUtility.HtmlEncode(PrettyLabel(var))).Append("</text>");
             // curvas
             for (int s = 0; s < series.Count; s++)
             {
@@ -2515,8 +2569,23 @@ document.addEventListener('mouseup',function(){
             for (int d = 0; d < dots.Count; d++)
             {
                 string col = PlotColors[(series.Count + d) % PlotColors.Length];
-                var (_, dxs, dys) = dots[d];
-                for (int k = 0; k < dxs.Length; k++)
+                var (dnom, dxs, dys) = dots[d];
+                bool curva = dxs.Length >= 2;          // serie N×2: POLILÍNEA en el orden de las filas (sin exigir x creciente: el zigzag de Newton y las curvas cerradas, como el diagrama P–M, también se unen); un NaN corta la línea
+                bool marcas = !curva || dxs.Length <= 30 || Regex.IsMatch(dnom ?? "", "punto|paso|newton|iter|dato|ensayo|sap|etabs|opensees", RegexOptions.IgnoreCase);          // marcas: pocas filas, o el nombre dice que son puntos/pasos (pasos_de_Newton…)
+                if (curva)
+                {
+                    var pl = new StringBuilder(); bool on = false;
+                    for (int k = 0; k < dxs.Length; k++)
+                    {
+                        if (double.IsNaN(dxs[k]) || double.IsInfinity(dxs[k]) || double.IsNaN(dys[k]) || double.IsInfinity(dys[k])) { on = false; continue; }
+                        pl.Append(on ? " L" : (pl.Length > 0 ? " M" : "M")); on = true;
+                        pl.Append(Num(SX(dxs[k]))).Append(',').Append(Num(SY(dys[k])));
+                    }
+                    string idc = "hkcl" + System.Threading.Interlocked.Increment(ref _clipPlot);          // recorte al marco de los ejes (la serie puede salir del rango [a b])
+                    sb.Append("<clipPath id=\"").Append(idc).Append("\"><rect x=\"").Append(pL).Append("\" y=\"").Append(pT).Append("\" width=\"").Append(W - pL - pR).Append("\" height=\"").Append(H - pT - pB).Append("\"/></clipPath>");
+                    sb.Append("<path d=\"").Append(pl).Append("\" fill=\"none\" stroke=\"").Append(col).Append("\" stroke-width=\"2\" stroke-linejoin=\"round\" clip-path=\"url(#").Append(idc).Append(")\"/>");
+                }
+                for (int k = 0; k < dxs.Length && marcas; k++)
                 {
                     if (double.IsNaN(dys[k]) || dxs[k] < lo || dxs[k] > hi) continue;
                     sb.Append("<circle cx=\"").Append(Num(SX(dxs[k]))).Append("\" cy=\"").Append(Num(SY(dys[k])))
@@ -2537,15 +2606,64 @@ document.addEventListener('mouseup',function(){
             for (int s = 0; s < pretty.Count; s++)
             {
                 int ly = lyTop + 14 + s * 17; string col = PlotColors[s % PlotColors.Length];
-                if (s >= series.Count)   // punto: marcador circular
-                    sb.Append("<circle cx=\"").Append(lx + 17).Append("\" cy=\"").Append(ly).Append("\" r=\"4.5\" fill=\"").Append(col).Append("\"/>");
-                else
+                bool esDot = s >= series.Count, dLin = esDot && dots[s - series.Count].xs.Length >= 2;          // serie de datos: raya si se une con línea y marcador si lleva puntos (mismo criterio que arriba)
+                bool dMar = esDot && (!dLin || dots[s - series.Count].xs.Length <= 30 || Regex.IsMatch(dots[s - series.Count].name ?? "", "punto|paso|newton|iter|dato|ensayo|sap|etabs|opensees", RegexOptions.IgnoreCase));
+                if (!esDot || dLin)
                 sb.Append("<line x1=\"").Append(lx + 8).Append("\" y1=\"").Append(ly).Append("\" x2=\"").Append(lx + 26).Append("\" y2=\"").Append(ly).Append("\" stroke=\"").Append(col).Append("\" stroke-width=\"2.5\"/>");
+                if (dMar)   // punto: marcador circular
+                    sb.Append("<circle cx=\"").Append(lx + 17).Append("\" cy=\"").Append(ly).Append("\" r=\"4.5\" fill=\"").Append(col).Append("\"/>");
                 sb.Append("<text x=\"").Append(lx + 32).Append("\" y=\"").Append(ly + 4).Append("\" fill=\"var(--fg)\" font-size=\"12\" font-style=\"italic\">").Append(System.Net.WebUtility.HtmlEncode(pretty[s])).Append("</text>");
             }
             sb.Append("</svg></div>");
             return sb.ToString();
         }
+
+        /// <summary>Hover de las gráficas 2D (#fplot): línea vertical en el cursor, un punto en cada curva y el
+        /// MISMO globo de los mapas (MapScript): x y el valor de cada curva. Se emite una vez por página.</summary>
+        public const string PlotScript = @"<script>
+(function(){
+ if(window.__hkFplot)return;window.__hkFplot=1;
+ var NS='http://www.w3.org/2000/svg';
+ function num(v){var a=Math.abs(v);if(a<1e-9)return (0).toFixed(4);return (a>=1e5||(a>0&&a<1e-3))?v.toExponential(3):v.toFixed(4);}
+ function val(s,x,tol){var X=s.x,Y=s.y,n=X.length,b=null;
+   if(n===1){return (X[0]!=null&&Math.abs(X[0]-x)<=tol)?Y[0]:null;}          // serie de UN punto (marcador): solo cerca de ese punto, no como recta horizontal
+   for(var k=0;k<n-1;k++){if(X[k]==null||X[k+1]==null||Y[k]==null||Y[k+1]==null)continue;
+     if(x>=X[k]&&x<=X[k+1]){if(X[k+1]===X[k])continue;var t=(x-X[k])/(X[k+1]-X[k]);return Y[k]+(Y[k+1]-Y[k])*t;}}
+   var dm=1e300;for(var k=0;k<n;k++){if(X[k]==null||Y[k]==null)continue;var d=Math.abs(X[k]-x);if(d<dm){dm=d;b=Y[k];}}
+   return b;}
+ function setup(dv){
+   var g=dv.dataset.g.split(',').map(Number),S=JSON.parse(dv.dataset.s),sv=dv.querySelector('svg');if(!sv)return;
+   var lo=g[0],hi=g[1],y0=g[2],y1=g[3],W=g[4],H=g[5],pL=g[6],pR=g[7],pT=g[8],pB=g[9];
+   var tip=document.createElement('div');
+   tip.style.cssText='position:fixed;z-index:9999;display:none;pointer-events:none;background:#fffffff2;'+
+     'border:1px solid #888;border-radius:4px;padding:3px 6px;font:12px/1.35 Consolas,monospace;color:#111;'+
+     'box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:pre';
+   document.body.appendChild(tip);
+   var ln=document.createElementNS(NS,'line');ln.setAttribute('y1',pT);ln.setAttribute('y2',H-pB);
+   ln.setAttribute('stroke','#888');ln.setAttribute('stroke-dasharray','4 3');ln.style.display='none';sv.appendChild(ln);
+   var pts=S.map(function(s){var c=document.createElementNS(NS,'circle');c.setAttribute('r','4');c.setAttribute('fill','#fff');
+     c.setAttribute('stroke',s.c);c.setAttribute('stroke-width','2');c.style.display='none';sv.appendChild(c);return c;});
+   function SY(y){return H-pB-(H-pT-pB)*(y-y0)/(y1-y0);}
+   function oculta(){tip.style.display='none';ln.style.display='none';pts.forEach(function(c){c.style.display='none';});}
+   sv.addEventListener('pointermove',function(e){
+     var r=sv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,u=(px-pL)/(W-pL-pR);
+     if(u<0||u>1){oculta();return;}
+     var x=lo+(hi-lo)*u,txt='x = '+num(x);
+     ln.setAttribute('x1',px);ln.setAttribute('x2',px);ln.style.display='';
+     for(var k=0;k<S.length;k++){var v=val(S[k],x,(hi-lo)*0.03);
+       if(v==null||!isFinite(v)){pts[k].style.display='none';continue;}
+       txt+='\n'+S[k].n+' = '+num(v);
+       pts[k].setAttribute('cx',px);pts[k].setAttribute('cy',SY(v));pts[k].style.display='';}
+     tip.textContent=txt;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';
+   });
+   sv.addEventListener('pointerleave',oculta);
+   sv.style.cursor='crosshair';
+ }
+ function init(){var m=document.querySelectorAll('div.hk-fplot');for(var i=0;i<m.length;i++)if(!m[i].__hk){m[i].__hk=1;setup(m[i]);}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ new MutationObserver(init).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>";
 
         // ---------- vista APRENDER: cada fórmula en 3 formas (Matemática · LISP · MATLAB) ----------
         public static string LearnPage(string text, bool fromLisp)
@@ -2568,19 +2686,6 @@ document.addEventListener('mouseup',function(){
                 {
                     body.Append("<div class=\"lp-hdr\">").Append(System.Net.WebUtility.HtmlEncode(line)).Append("</div>");
                     continue;
-                }
-                bool curva = dxs.Length >= 2;
-                for (int k = 1; k < dxs.Length && curva; k++) if (!(dxs[k] >= dxs[k - 1])) curva = false;
-                if (curva)
-                {
-                    var pl = new StringBuilder();
-                    for (int k = 0; k < dxs.Length; k++)
-                    {
-                        if (double.IsNaN(dys[k]) || double.IsInfinity(dys[k])) continue;
-                        if (pl.Length > 0) pl.Append(' ');
-                        pl.Append(Num(SX(Math.Max(lo, Math.Min(hi, dxs[k]))))).Append(',').Append(Num(SY(dys[k])));
-                    }
-                    sb.Append("<polyline points=\"").Append(pl).Append("\" fill=\"none\" stroke=\"").Append(col).Append("\" stroke-width=\"2\"/>");
                 }
                 N tree; try { tree = fromLisp ? ParseLisp(exprStr) : ParseMath(exprStr); }
                 catch { body.Append("<div class=\"lp-hdr\">").Append(System.Net.WebUtility.HtmlEncode(line)).Append("</div>"); continue; }
@@ -2612,49 +2717,3 @@ document.addEventListener('mouseup',function(){
         public static string LispToLab(string line) => ToLab(ParseLisp(line), 0);
     }
 }
-        /// <summary>Hover de las gráficas 2D (#fplot): línea vertical en el cursor, un punto en cada curva y el
-        /// MISMO globo de los mapas (MapScript): x y el valor de cada curva. Se emite una vez por página.</summary>
-        public const string PlotScript = @"<script>
-(function(){
- if(window.__hkFplot)return;window.__hkFplot=1;
- var NS='http://www.w3.org/2000/svg';
- function num(v){var a=Math.abs(v);if(a<1e-9)return (0).toFixed(4);return (a>=1e5||(a>0&&a<1e-3))?v.toExponential(3):v.toFixed(4);}
- function val(s,x){var X=s.x,Y=s.y,n=X.length,b=null;
-   for(var k=0;k<n-1;k++){if(X[k]==null||X[k+1]==null||Y[k]==null||Y[k+1]==null)continue;
-     if(x>=X[k]&&x<=X[k+1]){if(X[k+1]===X[k])continue;var t=(x-X[k])/(X[k+1]-X[k]);return Y[k]+(Y[k+1]-Y[k])*t;}}
-   var dm=1e300;for(var k=0;k<n;k++){if(X[k]==null||Y[k]==null)continue;var d=Math.abs(X[k]-x);if(d<dm){dm=d;b=Y[k];}}
-   return b;}
- function setup(dv){
-   var g=dv.dataset.g.split(',').map(Number),S=JSON.parse(dv.dataset.s),sv=dv.querySelector('svg');if(!sv)return;
-   var lo=g[0],hi=g[1],y0=g[2],y1=g[3],W=g[4],H=g[5],pL=g[6],pR=g[7],pT=g[8],pB=g[9];
-   var tip=document.createElement('div');
-   tip.style.cssText='position:fixed;z-index:9999;display:none;pointer-events:none;background:#fffffff2;'+
-     'border:1px solid #888;border-radius:4px;padding:3px 6px;font:12px/1.35 Consolas,monospace;color:#111;'+
-     'box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:pre';
-   document.body.appendChild(tip);
-   var ln=document.createElementNS(NS,'line');ln.setAttribute('y1',pT);ln.setAttribute('y2',H-pB);
-   ln.setAttribute('stroke','#888');ln.setAttribute('stroke-dasharray','4 3');ln.style.display='none';sv.appendChild(ln);
-   var pts=S.map(function(s){var c=document.createElementNS(NS,'circle');c.setAttribute('r','4');c.setAttribute('fill','#fff');
-     c.setAttribute('stroke',s.c);c.setAttribute('stroke-width','2');c.style.display='none';sv.appendChild(c);return c;});
-   function SY(y){return H-pB-(H-pT-pB)*(y-y0)/(y1-y0);}
-   function oculta(){tip.style.display='none';ln.style.display='none';pts.forEach(function(c){c.style.display='none';});}
-   sv.addEventListener('pointermove',function(e){
-     var r=sv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,u=(px-pL)/(W-pL-pR);
-     if(u<0||u>1){oculta();return;}
-     var x=lo+(hi-lo)*u,txt='x = '+num(x);
-     ln.setAttribute('x1',px);ln.setAttribute('x2',px);ln.style.display='';
-     for(var k=0;k<S.length;k++){var v=val(S[k],x);
-       if(v==null||!isFinite(v)){pts[k].style.display='none';continue;}
-       txt+='\n'+S[k].n+' = '+num(v);
-       pts[k].setAttribute('cx',px);pts[k].setAttribute('cy',SY(v));pts[k].style.display='';}
-     tip.textContent=txt;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';
-   });
-   sv.addEventListener('pointerleave',oculta);
-   sv.style.cursor='crosshair';
- }
- function init(){var m=document.querySelectorAll('div.hk-fplot');for(var i=0;i<m.length;i++)if(!m[i].__hk){m[i].__hk=1;setup(m[i]);}}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
- new MutationObserver(init).observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>";
-

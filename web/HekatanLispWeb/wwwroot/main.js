@@ -382,7 +382,7 @@ async function compartir() {
   if (document.body.classList.contains('solo')) p.set('solo', '1');   // quien lo abra ve solo el resultado
   // dentro del APK (appassets.androidplatform.net / file:) esa dirección solo existe en ese celular: el enlace va a la web PÚBLICA
   const local = !/^https?:$/.test(location.protocol) || /androidplatform\.net$|^localhost$|^127\./.test(location.hostname);
-  const url = (local ? 'https://giorgioburbanelli89.github.io/hekatan-lisp/' : location.origin + location.pathname) + '#' + p.toString();
+  const url = (local ? 'https://giorgioburbanelli89.github.io/hekatan-lisp/' : location.origin + location.pathname) + '?lang=' + ((window.HKI18N && HKI18N.idioma) || 'es') + '#' + p.toString();   // el enlace abre en el MISMO idioma (ruso, inglés o español)
   // se copia DIRECTO y basta un aviso corto; la ventana solo si el navegador no deja copiar
   try { await navigator.clipboard.writeText(url); tostada('✓ Enlace copiado — pégalo en WhatsApp, Telegram…'); return; } catch { }
   aviso(`<b style="color:var(--gold)">🔗 Enlace para compartir</b><br>

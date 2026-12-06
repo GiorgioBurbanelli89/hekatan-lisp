@@ -28,7 +28,7 @@ sumN = Simplify{xi*(xi - 1)/2 + (1 - xi^2) + xi*(xi + 1)/2} @@(suman 1: el movim
 
 ## 3 · La matriz B y la rigidez: también con letras
 #: La deformación es ε = du/dx. Como x = (1 + ξ)·L/2, entonces d/dx = (2/L)·d/dξ. Las derivadas de las funciones de forma respecto a ξ son ξ − ½, −2ξ, ξ + ½:
-B = Simplify{[xi - 1/2, -2*xi, xi + 1/2]*(2/L)} @@(B = dN/dx, escrita como columna 3×1)
+B = Simplify{[xi - 1/2; -2*xi; xi + 1/2]*(2/L)} @@(B = dN/dx, escrita como columna 3×1)
 #: B está escrita como columna, así que la rigidez es k = ∫ B·E·A·Bᵀ dx. Al pasar a ξ, dx = (L/2)·dξ. El motor saca la integral **exacta**, sin puntos de Gauss:
 k = Simplify{Integral{E*A*(L/2)*B*transpose(B) @ xi = -1 : 1}} @@(k = EA/(3L)·[7 −8 1; −8 16 −8; 1 −8 7])
 #: Es una **fórmula**, no un montón de números: se ve que la rigidez crece con EA y baja con L.
@@ -54,11 +54,11 @@ sigma ='MPa @@(lo mismo en megapascales)
 #: **Comprobación a mano.** u₃ = 50·2/(2·10⁸·0,001) = 100/200 000 = 0,0005 m = **0,5 mm**; σ = 50/0,001 = 50 000 kN/m² = **50 MPa**.
 #: Otro caso (por ejemplo L = 4 m o P = 80 kN) es otra vez un solo reemplazo en la misma fórmula. Un programa numérico volvería a armar k, a integrar con Gauss y a resolver el sistema.
 
-## 6 · Gráficas: funciones de forma (2D) y el resultado como superficie (3D)
+## 6 · Gráficas: funciones de forma y desplazamiento a lo largo de la barra
 #: Las tres funciones de forma del elemento: cada una vale 1 en su nudo y 0 en los otros dos:
 #fplot(N1 = xi*(xi - 1)/2, N2 = 1 - xi^2, N3 = xi*(xi + 1)/2, [-1 1])
-#: La fórmula u₃ = P·L/(E·A) da de una vez toda la **superficie** de resultados: en un eje la longitud L (1…6 m), en el otro la fuerza P (0…100 kN), y la altura es el desplazamiento del extremo en mm (EA = 200 000 kN). Cada punto es un reemplazo, sin calcular de nuevo:
-#surf(y*x/200000*1000, [1 6], [0 100])
+#: Desplazamiento a lo largo de la barra: u(x) = P·x/(E·A), una recta de 0 a 0,5 mm. Los puntos son los valores de los nudos del elemento (0; 0,25; 0,5 mm): caen justo sobre la recta, porque la fórmula salió con letras:
+#fplot(u_formula = 0.25*x, u_nodes = [0 0; 1 0.25; 2 0.5], [0 2])
 
 ## 7 · Resumen
 #: La deducción simbólica no es «un juguete para fórmulas». Da la **fórmula cerrada del resultado**: k = EA/(3L)·[…], u₃ = PL/(EA). Después, cualquier cálculo numérico es un reemplazo que se ve y se puede revisar a mano, no una caja negra con puntos de Gauss. El mismo camino sirve para vigas, placas y cáscaras: se deduce una vez y después van los números.

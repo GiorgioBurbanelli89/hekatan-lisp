@@ -44,7 +44,7 @@
     [/^losa: /, 'slab: '], [/ · barras: /, ' · bars: '], [/^malla del modelo: nudos, elementos y apoyos$/, 'model mesh: nodes, elements and supports'],
     [/^sólido de hexaedros \(se gira con el ratón\)$/, 'hexahedral solid (rotate with the mouse)'],
     [/^Gráfica$/, 'Chart'], [/^de Hekatan LISP · con los valores de la hoja$/, 'from Hekatan LISP · with the values of the sheet'], [/^‹› código$/, '‹› code'],
-    [/^Dibujo$/, 'Drawing'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #drawing · with the values of the sheet'],
+    [/^Dibujo$/, 'Drawing'], [/^Renderizado$/, 'Rendered'], [/^Texto plano$/, 'Plain text'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #drawing · with the values of the sheet'],
   ];
   const PAT_RU = [
     [/^Abierto: /, 'Открыто: '], [/^Abriendo /, 'Открываю '], [/^listo en /, 'готово за '], [/^calculando… ?/, 'вычисление… '],
@@ -75,7 +75,7 @@
     [/^losa: /, 'плита: '], [/ · barras: /, ' · стержни: '], [/^malla del modelo: nudos, elementos y apoyos$/, 'сетка модели: узлы, элементы и опоры'],
     [/^sólido de hexaedros \(se gira con el ratón\)$/, 'тело из гексаэдров (вращается мышью)'],
     [/^Gráfica$/, 'График'], [/^de Hekatan LISP · con los valores de la hoja$/, 'из Hekatan LISP · со значениями листа'], [/^‹› código$/, '‹› код'],
-    [/^Dibujo$/, 'Чертёж'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #dibujo · со значениями листа'],
+    [/^Dibujo$/, 'Чертёж'], [/^Renderizado$/, 'Вывод'], [/^Texto plano$/, 'Простой текст'], [/^#dibujo de Hekatan LISP · con los valores de la hoja$/, 'Hekatan LISP #dibujo · со значениями листа'],
   ];
   const PATS = { en: PAT, ru: PAT_RU }, RESS = { en: RES, ru: RES_RU };
   let D = null;

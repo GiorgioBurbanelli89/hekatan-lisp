@@ -142,5 +142,12 @@
 "🌐 Ver en línea": "🌐 View online",
 "🌐 Ver en línea (navegador)": "🌐 View online (browser)",
 "🌐 En línea": "🌐 Online",
-"Abre esta hoja en la web pública (en el navegador), en el mismo idioma, para verla o compartirla desde ahí": "Opens this sheet on the public website (in the browser), in the same language, to view it or share it from there"
+"Abre esta hoja en la web pública (en el navegador), en el mismo idioma, para verla o compartirla desde ahí": "Opens this sheet on the public website (in the browser), in the same language, to view it or share it from there",
+"escribes: expresión LISP (símbolo — NO ejecutable; para correr usa «LISP completo»)": "you type: LISP expression (symbol — NOT executable; to run it use «Full LISP»)",
+"escribes: LISP completo (cópialo entero a un .lisp y córrelo)": "you type: full LISP (copy it whole to a .lisp file and run it)",
+"escribes: Hekatan Lab / MATLAB (cópialo a Hekatan Lab; aquí no corre)": "you type: Hekatan Lab / MATLAB (copy it to Hekatan Lab; it does not run here)",
+"escribes: LISP (programa — no se convierte a texto plano por línea)": "you type: LISP (program — not converted to plain text line by line)",
+"resultado — forma LISP": "result — LISP form",
+"resultado — texto plano": "result — plain text",
+"resultado — 3 formas (Renderizado · LISP · Texto plano)": "result — 3 forms (Rendered · LISP · Plain text)"
 }

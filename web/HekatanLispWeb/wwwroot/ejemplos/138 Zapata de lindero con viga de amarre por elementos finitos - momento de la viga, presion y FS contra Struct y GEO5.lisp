@@ -197,8 +197,10 @@ for e = 1:n_e
   x_m = (X_j(e_j(e, 1)) + X_j(e_j(e, 2)))/2
   y_m = (Y_j(e_j(e, 1)) + Y_j(e_j(e, 4)))/2
   q_e = q_g
-  if abs(x_m - x_c) < c_x/2 && abs(y_m - y_c) < c_x/2
-    q_e = q_e + q_c
+  if abs(x_m - x_c) < c_x/2
+    if abs(y_m - y_c) < c_x/2
+      q_e = q_e + q_c
+    end
   end
   for c = 1:4
     q = e_j(e, c)
@@ -219,14 +221,21 @@ F_z 'suma de las fuerzas verticales = −V [kN]
 ## 7 · Ensamblaje
 
 #: Tres grados de libertad por nudo: los del nudo j son 3(j − 1) + 1, 2, 3. La rigidez de cada elemento se **suma** en las filas y columnas de sus 4 nudos:
-d_j(j) = 3·(j - 1) + (1:3)
-d_e(e) = [d_j(e_j(e, 1)), d_j(e_j(e, 2)), d_j(e_j(e, 3)), d_j(e_j(e, 4))]
+g = zeros(12, 1)
 #hide
 K = zeros(n_g, n_g)
 #show
 for e = 1:n_e
-  g = d_e(e)
-  K(g, g) = K(g, g) + K_e
+  for c = 1:4
+    for k = 1:3
+      g(3·(c - 1) + k) = 3·(e_j(e, c) - 1) + k
+    end
+  end
+  for a = 1:12
+    for b = 1:12
+      K(g(a), g(b)) = K(g(a), g(b)) + K_e(a, b)
+    end
+  end
 end
 
 
@@ -252,7 +261,11 @@ P_i = V_d 'carga de la columna interior + su peso [kN]
 g_v = [3·n_c - 2, 3·n_c - 1, 3·n_c, 3·n_k - 2, 3·n_k - 1, 3·n_k] 'gdl de la viga
 #: Se suman a la K de la placa: la viga en los gdl de sus dos nudos, el muelle de la zapata interior en su w, y la carga interior en F:
 #hide
-K(g_v, g_v) = K(g_v, g_v) + K_v
+for a = 1:6
+  for b = 1:6
+    K(g_v(a), g_v(b)) = K(g_v(a), g_v(b)) + K_v(a, b)
+  end
+end
 K(3·n_k - 2, 3·n_k - 2) = K(3·n_k - 2, 3·n_k - 2) + K_i
 F(3·n_k - 2) = F(3·n_k - 2) - P_i
 #show
@@ -404,7 +417,11 @@ A_w = b_w·h_w
 c_w = E_c·I_w/(L_v^3·(1 + φ_w))
 K_w = c_w·[12, 0, -6·L_v, -12, 0, -6·L_v; 0, 0, 0, 0, 0, 0; -6·L_v, 0, (4 + φ_w)·L_v^2, 6·L_v, 0, (2 - φ_w)·L_v^2; -12, 0, 6·L_v, 12, 0, 6·L_v; 0, 0, 0, 0, 0, 0; -6·L_v, 0, (2 - φ_w)·L_v^2, 6·L_v, 0, (4 + φ_w)·L_v^2] + G_c·0.0037/L_v·[0, 0, 0, 0, 0, 0; 0, 1, 0, 0, -1, 0; 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0; 0, -1, 0, 0, 1, 0; 0, 0, 0, 0, 0, 0]
 K_9 = K
-K_9(g_v, g_v) = K_9(g_v, g_v) - K_v + K_w
+for a = 1:6
+  for b = 1:6
+    K_9(g_v(a), g_v(b)) = K_9(g_v(a), g_v(b)) - K_v(a, b) + K_w(a, b)
+  end
+end
 #hide
 a_c = ones(n_j, 1)
 h_c = zeros(30, 1)

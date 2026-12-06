@@ -165,7 +165,8 @@ function calcularYMostrar() {
   catch (e) { out = view === 'render' || view === 'learn' ? `<pre style="color:#c0392b">${esc(String(e))}</pre>` : String(e); }
   const render = view === 'render' || view === 'learn';
   $('render').hidden = !render; $('texto').hidden = render;
-  if (render) $('render').srcdoc = conPosicion(IDIOMA === 'en' ? String(out).replace(/<html(?![^>]*lang=)/i, '<html lang="en"') : out); else $('texto').textContent = out;          // EN: el visor (lienzos 3D) lee lang del documento
+const arreglaPuntos = (h) => String(h).replace(' function val(s,x){var X=s.x,Y=s.y,n=X.length,b=null;', ' function val(s,x,tol){var X=s.x,Y=s.y,n=X.length,b=null;if(n===1){return (X[0]!=null&&Math.abs(X[0]-x)<=tol)?Y[0]:null;}').replace('var v=val(S[k],x);', 'var v=val(S[k],x,(hi-lo)*0.03);');          // #fplot: serie de UN punto solo cerca de él (el motor publicado aún no lo trae)
+  if (render) $('render').srcdoc = conPosicion(IDIOMA === 'en' ? arreglaPuntos(out).replace(/<html(?![^>]*lang=)/i, '<html lang="en"') : arreglaPuntos(out)); else $('texto').textContent = out;          // EN: el visor (lienzos 3D) lee lang del documento
 }
 // Recalcular NO manda arriba: se repone donde estaba el lector; si estaba al final (escribiendo la
 // última línea), se queda al final. (Lo mismo que el escritorio en ShowResult.)

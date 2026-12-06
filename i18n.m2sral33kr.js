@@ -15,6 +15,9 @@
   let UI = lee('hk-idioma-ui', viejo || nav), HO = lee('hk-idioma-hoja', viejo || nav), CLIC = lee('hk-traducir-clic', '1') === '1';
   { const q = /[?&#]lang=(es|en|ru)(?![a-z])/.exec(location.search + location.hash); if (q) { UI = HO = q[1]; pon('hk-idioma-ui', UI); pon('hk-idioma-hoja', HO); } }
   HK.idioma = HO; HK.idiomaUI = UI;
+  // la DIRECCIÓN dice el idioma: …/?lang=ru#ej=177 (Jorge, 6-dic-2026) — así se ve y al copiarla se comparte en ese idioma
+  function conLang(lang, hash) { const q = location.search.replace(/([?&])lang=[a-z]+&?/g, '$1').replace(/[?&]$/, ''); return location.pathname + (lang ? (q ? q + '&' : '?') + 'lang=' + lang : q) + hash; }
+  try { if (UI === HO && !/[?&]lang=/.test(location.search)) history.replaceState(null, '', conLang(UI, location.hash)); } catch (e) { }
   HK.dirHlisp = () => (HO === 'en' ? CFG.dirEn : CFG.dirEs);
   HK.dirEj = HK.dirHlisp;
   // Ruso: la lista y las hojas son las de ejemplos/hlisp; las que tienen traducción (ejemplos/hlisp/ru/lista.json) se leen de ru/ en vez de la española
@@ -104,10 +107,9 @@
   }
   // ---------------------------------------------------------------- botón «🌐 Idioma» con sus opciones
   const T = (es, en, ru) => (UI === 'es' ? es : UI === 'ru' && ru ? ru : en);
-  function recarga() {          // el ?lang= del enlace mandaría otra vez el idioma viejo: se quita antes de recargar
-    const n = CFG.actual(); const q = location.search.replace(/[?&]lang=[a-z]+/g, '').replace(/^&/, '?');
-    const u = location.pathname + q + (n ? CFG.enlace(n) : location.hash);          // con #ej=212 la dirección es la MISMA: replace() no recargaba y el idioma no cambiaba
-    history.replaceState(null, '', u); location.reload(); }
+  function recarga() {          // recarga con ?lang= del idioma elegido (si menús y hoja van en el mismo idioma); con #ej=N replace() no recargaba: replaceState + reload
+    const n = CFG.actual(), ui = lee('hk-idioma-ui', UI), ho = lee('hk-idioma-hoja', HO);
+    history.replaceState(null, '', conLang(ui === ho ? ui : null, n ? CFG.enlace(n) : location.hash)); location.reload(); }
   function boton() {
     const m = document.querySelector(CFG.menu); if (!m || document.getElementById('hk-idioma')) return;
     const b = document.createElement('button'); b.id = 'hk-idioma'; b.type = 'button';

@@ -90,7 +90,7 @@
   function traduceRes(t) { if (!t) return null; let r = t, c = false; for (const [re, en] of (RESS[HO] || RES)) if (re.test(r)) { r = r.replace(re, en); c = true; } return c ? r : null; }
   function texto(n) {
     const p = n.parentElement; if (!p || editor(p) || p.closest('#hk-idioma-menu, #hk-trad')) return;
-    const r = (fuera(p) || p.classList.contains('pg')) ? (UI !== 'es' ? traduce(n.nodeValue) : null) : (HO !== 'es' ? traduceRes(n.nodeValue) : null);
+    const r = (fuera(p) || p.classList.contains('pg') || p.classList.contains('lp-tag')) ? (UI !== 'es' ? traduce(n.nodeValue) : null) : (HO !== 'es' ? traduceRes(n.nodeValue) : null);
     if (r !== null && r !== n.nodeValue) n.nodeValue = r;
   }
   function atributos(x) { if (UI === 'es' || !fuera(x) || x.closest('#hk-idioma-menu, #hk-trad')) return; for (const a of ['title', 'placeholder', 'aria-label']) { const v = x.getAttribute(a); if (v) { const r = traduce(v); if (r !== null && r !== v) x.setAttribute(a, r); } } }

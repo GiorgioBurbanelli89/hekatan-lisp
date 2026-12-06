@@ -149,5 +149,7 @@
 "escribes: LISP (programa — no se convierte a texto plano por línea)": "you type: LISP (program — not converted to plain text line by line)",
 "resultado — forma LISP": "result — LISP form",
 "resultado — texto plano": "result — plain text",
-"resultado — 3 formas (Renderizado · LISP · Texto plano)": "result — 3 forms (Rendered · LISP · Plain text)"
+"resultado — 3 formas (Renderizado · LISP · Texto plano)": "result — 3 forms (Rendered · LISP · Plain text)",
+"Renderizado": "Rendered",
+"Texto plano": "Plain text"
 }

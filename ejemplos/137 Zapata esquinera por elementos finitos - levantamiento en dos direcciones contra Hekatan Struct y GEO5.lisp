@@ -222,8 +222,10 @@ for e = 1:n_e
   x_m = (X_j(e_j(e, 1)) + X_j(e_j(e, 2)))/2
   y_m = (Y_j(e_j(e, 1)) + Y_j(e_j(e, 4)))/2
   q_e = q_g
-  if abs(x_m - x_c) < c_x/2 && abs(y_m - y_c) < c_x/2
-    q_e = q_e + q_c
+  if abs(x_m - x_c) < c_x/2
+    if abs(y_m - y_c) < c_x/2
+      q_e = q_e + q_c
+    end
   end
   for c = 1:4
     q = e_j(e, c)
@@ -244,14 +246,21 @@ F_z 'suma de las fuerzas verticales = −V [kN]
 ## 7 · Ensamblaje
 
 #: Tres grados de libertad por nudo: los del nudo j son 3(j − 1) + 1, 2, 3. La rigidez de cada elemento se **suma** en las filas y columnas de sus 4 nudos:
-d_j(j) = 3·(j - 1) + (1:3)
-d_e(e) = [d_j(e_j(e, 1)), d_j(e_j(e, 2)), d_j(e_j(e, 3)), d_j(e_j(e, 4))]
+g = zeros(12, 1)
 #hide
 K = zeros(n_g, n_g)
 #show
 for e = 1:n_e
-  g = d_e(e)
-  K(g, g) = K(g, g) + K_e
+  for c = 1:4
+    for k = 1:3
+      g(3·(c - 1) + k) = 3·(e_j(e, c) - 1) + k
+    end
+  end
+  for a = 1:12
+    for b = 1:12
+      K(g(a), g(b)) = K(g(a), g(b)) + K_e(a, b)
+    end
+  end
 end
 
 

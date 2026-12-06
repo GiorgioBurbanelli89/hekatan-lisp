@@ -17,7 +17,7 @@
   <script src="i18n#[.{fingerprint}].js"></script>
   <script src="hlisp#[.{fingerprint}].js"></script>
   <script type="module" src="main#[.{fingerprint}].js"></script>
-<style>/* celular: el menú se parte en dos filas y nada se sale por la derecha (igual que el APK) */@media (max-width:600px){nav#menu{flex-wrap:wrap !important;row-gap:2px}html,body{max-width:100vw;overflow-x:hidden}}</style></head>
+<style>/* celular: el menú se parte en dos filas y nada se sale por la derecha (igual que el APK) */@media (max-width:600px){nav#menu{flex-wrap:wrap !important;row-gap:2px}html,body{max-width:100vw;overflow-x:hidden}}</style><style>/* celular (vertical, o horizontal con poca altura) en «solo resultado»: solo el título y «Volver al editor»; la hoja ocupa el resto */@media (max-width:760px),(max-height:500px){body.solo nav#menu{display:none}body.solo .modos>*:not(.titulo):not(.der){display:none}body.solo .modos .der>*:not(#btn-solo){display:none}body.solo .etq{display:none}body.solo .modos{padding:4px 8px;min-height:0}body.solo .salida{height:calc(100vh - 56px) !important}}</style></head>
 <body>
   <div class="carga" id="carga"><div>Cargando <b>Hekatan LISP</b>… (motor LISP + render)</div></div>
 

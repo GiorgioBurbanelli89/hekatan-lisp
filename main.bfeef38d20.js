@@ -319,6 +319,7 @@ const ACCIONES = {
   pdf: () => { if (view !== 'render') setView('render'); $('render').contentWindow?.postMessage({ hkCmd: 'print' }, '*'); },
   verMotor: async () => cargarTexto(await (await fetch('engine.lisp')).text(), 'engine.lisp'),
   compartir: () => compartir(),
+  enLinea: () => compartir(true),
   abrirMS: () => abrirEnMathStudio(),
   // Dibujo: el bloque entra en el cursor (en una línea propia) y, si es una ventana, se ABRE
   // (el botón «✏ Dibujar / Editar» que la hoja pone en el resultado). 3D: arranca en Iso SO.
@@ -365,7 +366,7 @@ async function descomprimir(c) {
   const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return await new Response(s).text();
 }
-async function compartir() {
+async function compartir(enLinea) {
   const t = sourceText();
   const p = new URLSearchParams();
   if (archivo && ejemploTexto !== null && t === ejemploTexto) p.set('ej', numeroDeEjemplo(archivo));
@@ -383,6 +384,8 @@ async function compartir() {
   // dentro del APK (appassets.androidplatform.net / file:) esa dirección solo existe en ese celular: el enlace va a la web PÚBLICA
   const local = !/^https?:$/.test(location.protocol) || /androidplatform\.net$|^localhost$|^127\./.test(location.hostname);
   const url = (local ? 'https://giorgioburbanelli89.github.io/hekatan-lisp/' : location.origin + location.pathname) + '?lang=' + ((window.HKI18N && HKI18N.idioma) || 'es') + '#' + p.toString();   // el enlace abre en el MISMO idioma (ruso, inglés o español)
+  // «Ver en línea»: la misma hoja en la web PÚBLICA (navegador), en el mismo idioma; en el APK «web=1» hace que Android la mande al navegador
+  if (enLinea) { if (local) location.href = url.replace('?lang=', '?web=1&lang='); else window.open(url, '_blank', 'noopener'); return; }
   // se copia DIRECTO y basta un aviso corto; la ventana solo si el navegador no deja copiar
   try { await navigator.clipboard.writeText(url); tostada('✓ Enlace copiado — pégalo en WhatsApp, Telegram…'); return; } catch { }
   aviso(`<b style="color:var(--gold)">🔗 Enlace para compartir</b><br>

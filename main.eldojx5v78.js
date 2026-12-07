@@ -342,7 +342,8 @@ const ACCIONES = {
     'Sirve para compartir ejemplos: el <b>Jacobiano</b>, las <b>funciones de forma</b>, y las formulaciones que usan ' +
     '<b>ETABS, SAP2000, SAFE, Hekatan Struct</b> o cualquier programa de cálculo. Escribe la hoja y pulsa <b>🔗 Compartir</b>: ' +
     'quien abra el enlace la ve igual, ya calculada.<br><br>' +
-    '<span style="font-size:12px;color:var(--muted)">Motor: ECL (Common Lisp) compilado a WebAssembly · Render: el mismo código de la app de escritorio.</span>'),
+    '<span style="font-size:12px;color:var(--muted)">Motor: ECL (Common Lisp) compilado a WebAssembly · Render: el mismo código de la app de escritorio.</span><br><br>' +
+    '<span style="font-size:12px;color:var(--muted)">Aviso de responsabilidad: Hekatan LISP se entrega «tal cual» (as is), sin garantía de ningún tipo, expresa ni implícita, sobre la exactitud o la confiabilidad de los resultados. Es una herramienta de cálculo: el usuario debe entender las hipótesis del programa y verificar los resultados por su cuenta. La responsabilidad del diseño y del cálculo es siempre del ingeniero que lo firma.</span>'),
 };
 // ---------- enlace para compartir ----------
 //   #ej=99                   ejemplo publicado sin cambios, por su número (o su nombre de archivo)

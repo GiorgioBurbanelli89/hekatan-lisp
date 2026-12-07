@@ -151,5 +151,6 @@
 "resultado — texto plano": "result — plain text",
 "resultado — 3 formas (Renderizado · LISP · Texto plano)": "result — 3 forms (Rendered · LISP · Plain text)",
 "Renderizado": "Rendered",
-"Texto plano": "Plain text"
+"Texto plano": "Plain text",
+"Aviso de responsabilidad: Hekatan LISP se entrega «tal cual» (as is), sin garantía de ningún tipo, expresa ni implícita, sobre la exactitud o la confiabilidad de los resultados. Es una herramienta de cálculo: el usuario debe entender las hipótesis del programa y verificar los resultados por su cuenta. La responsabilidad del diseño y del cálculo es siempre del ingeniero que lo firma.": "Disclaimer: Hekatan LISP is provided \"as is\", without warranty of any kind, express or implied, as to the accuracy or reliability of the results. It is a calculation tool: the user must understand the assumptions of the program and independently verify the results. Responsibility for the design and the calculations always rests with the engineer who signs them."
 }

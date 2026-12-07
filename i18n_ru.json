@@ -118,5 +118,6 @@
 "resultado — texto plano": "результат — простой текст",
 "resultado — 3 formas (Renderizado · LISP · Texto plano)": "результат — 3 формы (вывод · LISP · простой текст)",
 "Renderizado": "Вывод",
-"Texto plano": "Простой текст"
+"Texto plano": "Простой текст",
+"Aviso de responsabilidad: Hekatan LISP se entrega «tal cual» (as is), sin garantía de ningún tipo, expresa ni implícita, sobre la exactitud o la confiabilidad de los resultados. Es una herramienta de cálculo: el usuario debe entender las hipótesis del programa y verificar los resultados por su cuenta. La responsabilidad del diseño y del cálculo es siempre del ingeniero que lo firma.": "Отказ от ответственности: Hekatan LISP предоставляется «как есть» (as is), без каких-либо гарантий, явных или подразумеваемых, относительно точности или надёжности результатов. Это инструмент для расчётов: пользователь должен понимать допущения программы и самостоятельно проверять результаты. Ответственность за проект и расчёт всегда несёт инженер, который их подписывает."
 }

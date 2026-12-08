@@ -77,6 +77,17 @@ Las hojas de ingeniería terminan con una tabla **Hekatan contra el programa de 
 [LinkedIn — Jorge Burbano](https://www.linkedin.com/in/jorge-burbano-037444113/) ·
 [TikTok @hekatan.engineers](https://www.tiktok.com/@hekatan.engineers)
 
+## OpenSees
+
+**ES.** Algunos archivos son traducciones/portes de OpenSees u otros programas con fines académicos y de verificación; conservan el aviso de copyright original © The Regents of the University of California y se rigen por la licencia de OpenSees (uso no comercial), no por la licencia de este repositorio (los de FEAPpv: © The Regents of the University of California, licencia de FEAPpv). El resto es código propio. OpenSees no está incluido (sin binarios); para correr los scripts, consigue OpenSees de la fuente oficial: [github.com/OpenSees/OpenSees](https://github.com/OpenSees/OpenSees) o [opensees.berkeley.edu](https://opensees.berkeley.edu), o `pip install openseespy`.
+
+**EN.** Some files are translations/ports of OpenSees or other programs for academic and verification purposes; they keep the original copyright notice © The Regents of the University of California and are governed by the OpenSees license (non-commercial use), not by this repository's license (FEAPpv ones: © The Regents of the University of California, FEAPpv license). The rest is original code. OpenSees is not included (no binaries); to run the scripts, get OpenSees from the official source: [github.com/OpenSees/OpenSees](https://github.com/OpenSees/OpenSees) or [opensees.berkeley.edu](https://opensees.berkeley.edu), or `pip install openseespy`.
+
+- `ejemplos/72 Elemento ShellMITC4 de OpenSees (cascara de 4 nudos).lisp`, `ejemplos/en/72 …` y sus copias en `web/HekatanLispWeb/wwwroot/ejemplos/` — es una traducción línea a línea de ShellMITC4.cpp, R3vectors.cpp y ElasticMembranePlateSection.cpp (ya lleva el aviso) · line-by-line translation (notice already in the sheet).
+- Las demás hojas que nombran OpenSees solo comparan resultados o explican el método · other sheets only compare results or explain the method.
+
+Abaqus®, SAP2000®, ETABS®, GEO5® son marcas de sus dueños; se nombran solo para comparar resultados, sin afiliación. · Abaqus®, SAP2000®, ETABS®, GEO5® are trademarks of their owners; named only to compare results, no affiliation.
+
 ## Licencia · License
 MIT — ver [LICENSE](LICENSE). Hereda el espíritu de Calcpad (Nedelcho Ganchovski) sobre un motor simbólico LISP propio.
 

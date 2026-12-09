@@ -27,6 +27,32 @@
 #  hover([400, 800, 800, 400, 0, 400, 800, 1200], [100, 100, 200, 200, 100, 100, 100, 100], "nudo {#1:0} (x = {#2:0} mm)", [9, 10, 11, 12, 5, 6, 7, 8], [400, 800, 800, 400, 0, 400, 800, 1200])
 #fin
 #: Nudos del suelo: 1-4 abajo (x = 0, 400, 800, 1200; fijos) y 5-8 arriba. Nudos de la caja: 9 (400, 100), 10 (800, 100), 11 (800, 200), 12 (400, 200). **Pares de contacto:** 9 sobre 6 (esquina izquierda) y 10 sobre 7 (esquina derecha): esclavo = caja, maestro = suelo, normal n = +z.
+#: **La malla de las dos membranas** (3 Q4 del suelo + 1 Q4 de la caja), nudos numerados; en rojo los nudos de contacto de la caja (9 y 10) sobre los del suelo (6 y 7). Pasa el cursor:
+#dibujo("Malla: 12 nudos, 4 Q4; pares de contacto 9-6 y 10-7", ud = mm, escala = auto, alto = 110)
+#  rect(0, 0, 400, 100, "gruesa")
+#  rect(400, 0, 400, 100, "gruesa")
+#  rect(800, 0, 400, 100, "gruesa")
+#  rect(400, 100, 400, 100, "gruesa")
+#  texto(-25, -15, "1", 2.4, "c")
+#  texto(400, -15, "2", 2.4, "c")
+#  texto(800, -15, "3", 2.4, "c")
+#  texto(1225, -15, "4", 2.4, "c")
+#  texto(-25, 115, "5", 2.4, "c")
+#  texto(425, 80, "6", 2.4, "c")
+#  texto(825, 80, "7", 2.4, "c")
+#  texto(1225, 115, "8", 2.4, "c")
+#  texto(375, 120, "9", 2.4, "c")
+#  texto(825, 120, "10", 2.4, "c")
+#  texto(825, 215, "11", 2.4, "c")
+#  texto(375, 215, "12", 2.4, "c")
+#  circulo(400, 100, 12, "rojo")
+#  circulo(800, 100, 12, "rojo")
+#  texto(200, 50, "Q4 suelo 1", 2.2, "c")
+#  texto(600, 50, "Q4 suelo 2", 2.2, "c")
+#  texto(1000, 50, "Q4 suelo 3", 2.2, "c")
+#  texto(600, 150, "Q4 caja", 2.2, "c")
+#  hover([400, 800], [100, 100], "nudo {#1:0} de la caja sobre el nudo {#2:0} del suelo: par de contacto", [9, 10], [6, 7])
+#fin
 
 ## 2 · Equilibrio de la caja con letras (como en física)
 #: Incógnitas: N₁ (esquina izquierda), N₂ (esquina derecha) y el rozamiento total t (en la cara de abajo, opuesto a F). Con c = cos α y s = sen α:
@@ -71,6 +97,39 @@ k_q(xi, eta, X, D) = det(J_q(xi, eta, X))*transpose(B_q(xi, eta, X))*D*B_q(xi, e
 g = 1/sqrt(3)
 K_g = k_q(-g, -g, X_e, Dg) + k_q(g, -g, X_e, Dg) + k_q(g, g, X_e, Dg) + k_q(-g, g, X_e, Dg) 'K de 8 × 8 de un Q4 del suelo [N/m]
 K_c = k_q(-g, -g, X_e, Dc) + k_q(g, -g, X_e, Dc) + k_q(g, g, X_e, Dc) + k_q(-g, g, X_e, Dc) 'K de 8 × 8 de la caja [N/m]
+### 4b · El caso MÍNIMO: un Q4 (caja) sobre otro Q4 (suelo), solo el peso
+#: Antes del suelo largo, lo más simple: **un Q4 de suelo** (0.4 × 0.1, nudos 1-2 empotrados abajo, 3-4 arriba) y **encima un Q4 de caja** igual (nudos 5-6 abajo, 7-8 arriba). 8 nudos, **12 grados libres** (nudos 3-8) y **2 pares**: 5 sobre 4 y 6 sobre 3. Carga = solo la gravedad: f_z,i = −∫ρ·g·N_i·t dA = −ρ·g·a·b·t/4 en cada nudo (∫∫N_i dξdη = 1 y det J = ab/4).
+#dibujo("Caso mínimo: un Q4 sobre otro (plano x–z), pares 5-4 y 6-3", ud = mm, escala = auto, cotas = mm, alto = 110)
+#  achurado(-30, -30, 460, 30, "concreto")
+#  rect(0, 0, 400, 100, "gruesa")
+#  achurado(0, 0, 400, 100, "concreto")
+#  rect(0, 100, 400, 100, "gruesa")
+#  achurado(0, 100, 400, 100, "acero")
+#  circulo(0, 100, 12, "rojo")
+#  circulo(400, 100, 12, "rojo")
+#  cota(0, -60, 400, -60, 0, "b = 400")
+#  cota(440, 0, 440, 100, 0, "100")
+#  cota(440, 100, 440, 200, 0, "100")
+#  hover([0, 400, 400, 0, 0, 400, 400, 0], [0, 0, 100, 100, 100, 100, 200, 200], "nudo {#1:0} · f_z = {#2:2} N", [1, 2, 3, 4, 5, 6, 7, 8], [0, 0, -19.62, -19.62, -49.05, -49.05, -49.05, -49.05])
+#fin
+fs_m = -2000*9.81*0.4*0.1*0.1/4 'peso del Q4 de suelo en cada nudo [N]
+fc_m = -5000*9.81*0.4*0.1*0.1/4 'peso del Q4 de caja en cada nudo [N]
+#hide
+Cs_m = [0, 0, 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0, 1, 0; 0, 0, 0, 0, 0, 0, 0, 1; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0]
+Cc_m = [0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 1, 0, 0, 0, 0, 0, 0, 0; 0, 1, 0, 0, 0, 0, 0, 0; 0, 0, 1, 0, 0, 0, 0, 0; 0, 0, 0, 1, 0, 0, 0, 0; 0, 0, 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0, 1, 0; 0, 0, 0, 0, 0, 0, 0, 1]
+#show
+K_m = Cs_m*K_g*transpose(Cs_m) + Cc_m*K_c*transpose(Cc_m) 'K de 12 × 12 (nudos 3-8): suelo y caja todavía no se conocen
+f_m = [0; fs_m; 0; fs_m; 0; fc_m; 0; fc_m; 0; fc_m; 0; fc_m] 'gravedad en los 12 libres [N]
+G_m = [0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 0; 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0; 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 0, 0; -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0] 'w₅ − w₄, w₆ − w₃, u₅ − u₄, u₆ − u₃
+A_m = [K_m, -1*transpose(G_m); -1*G_m, 0*G_m*transpose(G_m)] 'Lagrange 16 × 16
+#hide
+q_1q = inv(A_m)*[f_m; 0; 0; 0; 0]
+#show
+L_m = q_1q(13:16, 1) 'vuelta 1: N₁, N₂, t₁, t₂ [N]
+p_1q = (L_m(1) + L_m(2))/(0.4*0.1)/1000 'presión pareja bajo la caja [kPa]
+#: **N₁ = N₂ = 98.1 N > 0** y **t₁ = t₂ = 0** (mismo ancho y ν = 0: nada quiere correrse) → nada cambia, **converge en 1 vuelta**. ΣF = ΣM = 0. La base devuelve 196.2 + 78.48 = 274.68 N. Pegada o con contacto da lo mismo: todo comprime.
+
+### 4c · El suelo largo (3 Q4) para empujar
 #: **Grados libres** (16): u, w de los nudos 5-8 (arriba del suelo) y 9-12 (caja). Los nudos 1-4 están empotrados. Las matrices de 0 y 1 colocan cada elemento:
 #hide
 C_1 = [0, 0, 0, 0, 0, 0, 1, 0; 0, 0, 0, 0, 0, 0, 0, 1; 0, 0, 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0, 0, 0] 'suelo, elemento 1 (nudos 1, 2, 6, 5)
@@ -150,6 +209,34 @@ q_4 = A_i*M_u*(Fv_3*c_3*e_u + (Fv_3*s_3 - W_n)*e_w)
 #show
 L_4 = q_4(17:20, 1) 'con F = 273.8 N: N₁ = 0 → vuelca
 Sz_4 = L_4(1) + L_4(2) - W_n + Fv_3*s_3 'ΣF_z = 0 (F tira hacia arriba)
+
+### 6f · El algoritmo del conjunto activo, vuelta por vuelta y nudo por nudo (F = 98.1 N, μ = 0.5)
+#: **Vuelta 1** (suponer: los 2 pares cerrados y adheridos) = la solución de 6b. **Revisar** cada nudo: N ≥ 0 ✓ en los dos, pero el rozamiento de cada nudo contra su tope μN:
+r_1 = -L_d(3)/L_d(1) '|t₁|/N₁ del nudo 9: pasa de μ = 0.5 → el nudo 9 DESLIZA
+r_2 = -L_d(4)/L_d(2) '|t₂|/N₂ del nudo 10: menor que μ → adhiere
+#: **Actualizar:** la fila de la tangente 1 deja de ser «u₉ − u₆ = 0» y pasa a ser **t₁ − μ·s·N₁ = 0** (s = −1, el sentido de t₁): fila 19 de la matriz = [0 … 0.5 (col. 17) … 1 (col. 19) … 0]. **Vuelta 2:**
+#hide
+e_19 = [0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 1; 0]
+r_19 = transpose([0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0.5; 0; 1; 0])
+A_2 = (eye(20) - e_19*transpose(e_19))*A_ug + e_19*r_19
+q_d2 = inv(A_2)*M_u*(Fd_0*e_u - W_n*e_w)
+#show
+L_d2 = q_d2(17:20, 1) 'N₁, N₂, t₁, t₂ en la vuelta 2 [N]
+r_12 = -L_d2(3)/L_d2(1) '|t₁|/N₁ = μ: desliza justo en el tope
+r_22 = -L_d2(4)/L_d2(2) '|t₂|/N₂ = 0.5 ≤ μ: adhiere (justo en el límite)
+#: **Revisar otra vez:** nada cambia → **convergió en 2 vueltas**. N₁ y N₂ son los mismos (los da la estática); lo que cambia es el reparto del rozamiento: t₁ = −42.92, t₂ = −55.18 N (suma 98.1). Es lo mismo que hacen Calcpad, Hekatan Lab, Hekatan Py y Hekatan Code con un bucle «mientras haya cambios».
+
+### 6g · Sin contacto (caja PEGADA) contra con contacto: F = 1000 N horizontal, μ = 5
+#: **(a) Sin contacto** = los nudos de la caja unidos al suelo (tie): problema **lineal**, una sola K·u = F (la vuelta 1, sin revisar nada):
+#hide
+q_t = A_i*M_u*(1000*e_u - W_n*e_w)
+#show
+L_t = q_t(17:20, 1) 'N₁, N₂, t₁, t₂ con la caja pegada [N]
+#: N₁ = −26.9 N: la esquina de atrás tiene **TRACCIÓN** (el suelo «tira» de la caja). Es imposible en una caja que solo está apoyada, y el modelo pegado **nunca vuelca**.
+#: **(b) Con contacto** (no lineal): la vuelta 1 da lo mismo, pero el conjunto activo ve N₁ menor que 0 → **suelta el par 1** (g mayor que 0, p = 0). Queda un solo nudo apoyado: la caja gira sobre la esquina de adelante → **vuelca**. En el límite (F = 784.8 N) N₁ = 0 y los 196.2 N están en la esquina de adelante.
+#tabla("","sin contacto (pegada)","con contacto")({"tipo de problema", "N₁ esquina de atrás [N]", "N₂ esquina de adelante [N]", "¿vuelca?"}; {"lineal: 1 solución", "−26.9 (tracción)", "223.1", "nunca"}; {"no lineal: conjunto activo", "0 (se separa)", "196.2 en el límite", "sí, F mayor que 784.8 N"})
+#: **Qué debe revisar el ingeniero.** *Sin contacto (unido):* equilibrio global (reacciones = cargas), desplazamientos y esfuerzos, convergencia de malla; vale superponer casos de carga; revisar que la interfaz **no tenga tracción** si en la realidad solo apoya.
+#: *Con contacto:* estado de cada nudo (abierto/cerrado, adhiere/desliza); presión p ≥ 0 (nunca tracción); penetración ≈ 0 (tolerancia de penalidad); fricción |t| ≤ μp; equilibrio incluyendo las fuerzas de contacto y la posición de la resultante (e ≤ b/2 → no vuelca; F ≤ μN → no desliza); convergencia de las vueltas y pasos de carga; malla más fina y nudos coincidentes en la zona de contacto, elección maestro/esclavo; **cada combinación de carga se corre aparte (NO se superpone)**; restringir los modos de cuerpo rígido (contacto inicial cerrado o estabilización).
 
 ### 6e · A mano contra Abaqus (estudio de la serie: línea y área CPS4)
 #tabla("estado","a mano [N]:1","Abaqus línea (1b) [N]:1","Abaqus área CPS4 [N]:1")({"desliza, F horizontal, μ 0.5", "vuelca, F horizontal, μ 5", "desliza, F a 30°, μ 0.5", "vuelca, F a 30°, μ 5"}; {98.1, 784.8, 87.9, 273.8}; {98.1, 784.8, 88.0, 273.8}; {98.1, 784.6, 87.9, 273.8})
